@@ -36,7 +36,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: 'https://registry.npmjs.org'
 
       - name: Install Dependencies
         if: ${{ steps.release.outputs.release_created || startsWith(github.ref, 'refs/tags/v') }}
@@ -46,8 +45,6 @@ jobs:
         if: ${{ steps.release.outputs.release_created || startsWith(github.ref, 'refs/tags/v') }}
         run: pnpm build
 
-      - name: Publish to npm
+      - name: Publish to npm (OIDC Trusted Publishing)
         if: ${{ steps.release.outputs.release_created || startsWith(github.ref, 'refs/tags/v') }}
         run: pnpm publish --access public --no-git-checks --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
