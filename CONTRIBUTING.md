@@ -1,10 +1,10 @@
-# Contributing to lightdark
+# Contributing to @klhapp/theme
 
 ## Development Setup
 
 ```bash
-git clone https://github.com/klhq/lightdark.git
-cd lightdark
+git clone https://github.com/klhq/theme.git
+cd theme
 pnpm install
 ```
 

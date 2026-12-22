@@ -103,13 +103,13 @@
   ],
   "author": "klhq",
   "license": "MIT",
-  "homepage": "https://github.com/klhq/lightdark#readme",
+  "homepage": "https://github.com/klhq/theme#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/klhq/lightdark.git"
+    "url": "https://github.com/klhq/theme.git"
   },
   "bugs": {
-    "url": "https://github.com/klhq/lightdark/issues"
+    "url": "https://github.com/klhq/theme/issues"
   },
   "engines": {
     "node": ">=20.19.0"
