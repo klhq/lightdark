@@ -1,6 +1,6 @@
 {
   "name": "@klhapp/theme",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Framework-agnostic color-scheme (mode) and theme manager with first-class React support",
   "type": "module",
   "main": "./dist/index.cjs",
