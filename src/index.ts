@@ -1,24 +1,28 @@
-// Components
-export { ThemeProvider } from "./provider.js";
+// Manager
+export { createThemeManager } from "./core/manager.js";
 
-// Hooks
-export { useTheme } from "./use-theme.js";
-export { useSystemTheme } from "./use-system-theme.js";
+// System preference
+export { getSystemMode, subscribeSystemMode } from "./core/system.js";
+
+// DOM helpers
+export { applyColorMode, applyTheme, disableTransitions } from "./core/dom.js";
+export type { ApplyDomOptions } from "./core/dom.js";
 
 // FOUC prevention
-export { getThemeScript, ThemeScript } from "./script.js";
+export { getThemeScript } from "./core/script.js";
+export type { ThemeScriptOptions } from "./core/script.js";
 
-// Storage
-export { createLocalStorageAdapter } from "./storage.js";
-export { createCookieStorageAdapter } from "./cookie-storage.js";
-export type { CookieStorageOptions } from "./cookie-storage.js";
+// Storage adapters
+export { createLocalStorageAdapter } from "./core/storage.js";
+export { createCookieStorageAdapter } from "./core/cookie-storage.js";
+export type { CookieStorageOptions } from "./core/cookie-storage.js";
 
 // Types
 export type {
-  Theme,
-  ResolvedTheme,
+  ColorMode,
+  ResolvedMode,
   ThemeStorage,
-  ThemeProviderProps,
-  UseThemeReturn,
-} from "./types.js";
-export type { ThemeScriptProps } from "./script.js";
+  ThemeState,
+  ThemeManagerOptions,
+  ThemeManager,
+} from "./core/types.js";

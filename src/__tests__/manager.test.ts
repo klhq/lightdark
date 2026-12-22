@@ -1,0 +1,122 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createThemeManager } from "../core/manager.js";
+import { cleanupDOM, createMockLocalStorage, createMockMatchMedia } from "./helpers.js";
+
+describe("createThemeManager (vanilla core)", () => {
+  let store: Record<string, string>;
+  let media: ReturnType<typeof createMockMatchMedia>;
+
+  beforeEach(() => {
+    cleanupDOM();
+    store = createMockLocalStorage();
+    media = createMockMatchMedia(false);
+  });
+
+  afterEach(() => {
+    cleanupDOM();
+    vi.unstubAllGlobals();
+  });
+
+  it("defaults to system mode and resolves light/dark with OS preference", () => {
+    media.setDark(true);
+    const tm = createThemeManager();
+
+    expect(tm.getSnapshot()).toEqual({
+      mode: "system",
+      resolvedMode: "dark",
+      systemMode: "dark",
+      theme: "",
+      themes: [],
+    });
+
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+
+    tm.destroy();
+  });
+
+  it("reacts to live OS prefers-color-scheme changes", () => {
+    const tm = createThemeManager();
+    const listener = vi.fn();
+    tm.subscribe(listener);
+
+    expect(tm.getSnapshot().resolvedMode).toBe("light");
+
+    media.setDark(true);
+    expect(tm.getSnapshot().resolvedMode).toBe("dark");
+    expect(tm.getSnapshot().systemMode).toBe("dark");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    tm.destroy();
+  });
+
+  it("manages mode and theme as independent orthogonal axes", () => {
+    const tm = createThemeManager({
+      themes: ["default", "rose", "ocean"] as const,
+      defaultMode: "system",
+    });
+
+    expect(tm.getSnapshot().theme).toBe("default");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("default");
+    expect(document.documentElement.style.colorScheme).toBe("light");
+
+    // Change palette while keeping mode = "system"
+    tm.setTheme("rose");
+    expect(tm.getSnapshot().theme).toBe("rose");
+    expect(tm.getSnapshot().mode).toBe("system");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("rose");
+    expect(store.theme).toBe("rose");
+
+    // OS switches to dark → rose stays active, color-scheme becomes dark!
+    media.setDark(true);
+    expect(tm.getSnapshot().theme).toBe("rose");
+    expect(tm.getSnapshot().resolvedMode).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("rose");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+
+    // Explicit mode toggle via updater fn
+    tm.setMode((prev) => (prev === "light" ? "dark" : "light"));
+    expect(tm.getSnapshot().mode).toBe("light");
+    expect(tm.getSnapshot().resolvedMode).toBe("light");
+    expect(document.documentElement.style.colorScheme).toBe("light");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("rose");
+
+    tm.destroy();
+  });
+
+  it("returns referentially stable snapshots when unchanged", () => {
+    const tm = createThemeManager();
+    const s1 = tm.getSnapshot();
+    const s2 = tm.getSnapshot();
+    expect(s1).toBe(s2);
+
+    tm.setMode("dark");
+    const s3 = tm.getSnapshot();
+    expect(s3).not.toBe(s1);
+    expect(tm.getSnapshot()).toBe(s3);
+
+    tm.destroy();
+  });
+
+  it("cleans up all listeners on destroy()", () => {
+    const tm = createThemeManager();
+    expect(media.listenerCount()).toBe(1);
+
+    tm.destroy();
+    expect(media.listenerCount()).toBe(0);
+  });
+
+  it("falls back to defaultMode when stored value is invalid", () => {
+    store["color-mode"] = "invalid-mode";
+    const tm = createThemeManager({ defaultMode: "dark" });
+
+    expect(tm.getSnapshot().mode).toBe("dark");
+    expect(tm.getSnapshot().resolvedMode).toBe("dark");
+
+    tm.destroy();
+  });
+});

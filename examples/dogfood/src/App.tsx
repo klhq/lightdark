@@ -1,54 +1,59 @@
-import { useTheme } from "@klh-app/use-theme";
+import { useTheme } from "lightdark/react";
+
+const MODES = ["light", "dark", "system"] as const;
 
 function App() {
-  const { theme, resolvedTheme, setTheme, systemTheme, themes } = useTheme();
+  const { mode, resolvedMode, systemMode, setMode, theme, themes, setTheme } = useTheme<
+    "default" | "rose" | "ocean"
+  >();
 
   return (
     <div className="container">
-      <h1>@klh-app/use-theme dogfood</h1>
+      <h1>lightdark dogfood</h1>
 
       <div className="card">
         <h2>Current state</h2>
         <table>
           <tbody>
+            <tr><td>mode</td><td><code>{mode}</code></td></tr>
+            <tr><td>resolvedMode</td><td><code>{resolvedMode}</code></td></tr>
+            <tr><td>systemMode</td><td><code>{systemMode ?? "undefined"}</code></td></tr>
             <tr><td>theme</td><td><code>{theme}</code></td></tr>
-            <tr><td>resolvedTheme</td><td><code>{resolvedTheme}</code></td></tr>
-            <tr><td>systemTheme</td><td><code>{systemTheme ?? "undefined"}</code></td></tr>
             <tr><td>themes</td><td><code>{JSON.stringify(themes)}</code></td></tr>
           </tbody>
         </table>
       </div>
 
       <div className="card">
-        <h2>Theme switcher</h2>
+        <h2>Color mode (drives CSS color-scheme + .dark/.light)</h2>
         <div className="buttons">
-          {themes.map((t) => (
+          {MODES.map((m) => (
             <button
-              key={t}
-              onClick={() => setTheme(t)}
-              className={theme === t ? "active" : ""}
+              key={m}
+              type="button"
+              onClick={() => setMode(m)}
+              className={mode === m ? "active" : ""}
             >
-              {t === "light" ? "☀️" : t === "dark" ? "🌙" : t === "system" ? "💻" : ""} {t}
+              {m === "light" ? "☀️" : m === "dark" ? "🌙" : "💻"} {m}
             </button>
           ))}
         </div>
       </div>
 
       <div className="card">
-        <h2>setTheme updater function</h2>
-        <button onClick={() => setTheme((prev) => prev === "dark" ? "light" : "dark")}>
-          Toggle (updater fn)
-        </button>
-      </div>
-
-      <div className="card">
-        <h2>Instructions</h2>
-        <ul>
-          <li>Toggle themes above and check <code>data-theme</code> on <code>&lt;html&gt;</code></li>
-          <li>Open this page in a second tab — change theme in one, watch the other sync</li>
-          <li>Change OS appearance (System Preferences → Appearance) with "system" selected</li>
-          <li>Check DevTools console for errors</li>
-        </ul>
+        <h2>Palette theme (data-theme, independent of mode)</h2>
+        <div className="buttons">
+          {themes.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTheme(t)}
+              className={theme === t ? "active" : ""}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

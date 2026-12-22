@@ -1,15 +1,14 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { ThemeProvider } from "@klh-app/use-theme";
+import { ThemeProvider } from "lightdark/react";
 import App from "./App.tsx";
 import "./index.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider
-      attribute="data-theme"
-      defaultTheme="system"
-      enableSystem
+      defaultMode="system"
+      themes={["default", "rose", "ocean"] as const}
       disableTransitionOnChange
     >
       <App />

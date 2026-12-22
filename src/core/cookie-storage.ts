@@ -1,8 +1,6 @@
 import type { ThemeStorage } from "./types.js";
 
 export interface CookieStorageOptions {
-  /** Cookie name. @default 'theme' */
-  key?: string;
   /** Cookie path. @default '/' */
   path?: string;
   /** Max-age in seconds. @default 31536000 (1 year) */
@@ -11,6 +9,8 @@ export interface CookieStorageOptions {
   sameSite?: "Strict" | "Lax" | "None";
   /** Secure flag — required when sameSite is 'None'. @default false */
   secure?: boolean;
+  /** BroadcastChannel name for cross-tab sync. @default 'lightdark' */
+  channelName?: string;
 }
 
 function getCookie(name: string): string | null {
@@ -22,28 +22,26 @@ function getCookie(name: string): string | null {
 }
 
 /**
- * Creates a ThemeStorage adapter backed by cookies.
- * SSR-safe: get() returns null on the server, set() is a no-op.
- *
- * Useful when the server needs to read the theme (e.g. Next.js App Router)
- * to render the correct theme on the first response without a FOUC script.
- *
- * Cross-tab sync uses BroadcastChannel where available.
+ * Creates a key-aware ThemeStorage adapter backed by `document.cookie`.
+ * SSR-safe: `get()` returns `null` on the server, `set()` is a no-op.
+ * Cross-tab sync uses `BroadcastChannel` where available.
  */
 export function createCookieStorageAdapter(options: CookieStorageOptions = {}): ThemeStorage {
   const {
-    key = "theme",
     path = "/",
     maxAge = 31536000,
     sameSite = "Lax",
     secure = false,
+    channelName = "lightdark",
   } = options;
 
-  const listeners = new Set<() => void>();
-  const channelName = `use-theme:${key}`;
+  const listenersByKey = new Map<string, Set<() => void>>();
   let channel: BroadcastChannel | null = null;
+  let totalListeners = 0;
 
-  function emit() {
+  function emit(key: string) {
+    const listeners = listenersByKey.get(key);
+    if (!listeners) return;
     for (const listener of listeners) {
       listener();
     }
@@ -57,15 +55,15 @@ export function createCookieStorageAdapter(options: CookieStorageOptions = {}): 
   }
 
   return {
-    get() {
+    get(key: string): string | null {
       return getCookie(key);
     },
 
-    set(theme: string) {
+    set(key: string, value: string): void {
       if (typeof document === "undefined") return;
 
       const parts = [
-        `${encodeURIComponent(key)}=${encodeURIComponent(theme)}`,
+        `${encodeURIComponent(key)}=${encodeURIComponent(value)}`,
         `path=${path}`,
         `max-age=${maxAge}`,
         `SameSite=${sameSite}`,
@@ -74,24 +72,38 @@ export function createCookieStorageAdapter(options: CookieStorageOptions = {}): 
 
       document.cookie = parts.join(";");
 
-      emit();
-      getChannel()?.postMessage(theme);
+      emit(key);
+      getChannel()?.postMessage({ key, value });
     },
 
-    subscribe(callback: () => void): () => void {
+    subscribe(key: string, callback: () => void): () => void {
       if (typeof window === "undefined") return () => {};
 
+      let listeners = listenersByKey.get(key);
+      if (!listeners) {
+        listeners = new Set();
+        listenersByKey.set(key, listeners);
+      }
       listeners.add(callback);
+      totalListeners += 1;
 
-      // Cross-tab sync via BroadcastChannel
       const bc = getChannel();
-      const handler = () => callback();
+      const handler = (e: MessageEvent) => {
+        if (!e.data || e.data.key === key) {
+          callback();
+        }
+      };
       bc?.addEventListener("message", handler);
 
       return () => {
-        listeners.delete(callback);
+        if (listeners?.delete(callback)) {
+          totalListeners -= 1;
+        }
+        if (listeners?.size === 0) {
+          listenersByKey.delete(key);
+        }
         bc?.removeEventListener("message", handler);
-        if (listeners.size === 0 && channel) {
+        if (totalListeners === 0 && channel) {
           channel.close();
           channel = null;
         }

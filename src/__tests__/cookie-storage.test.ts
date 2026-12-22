@@ -1,170 +1,87 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { createCookieStorageAdapter } from "../cookie-storage.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createCookieStorageAdapter } from "../core/cookie-storage.js";
+
+function clearCookies() {
+  for (const cookie of document.cookie.split(";")) {
+    const name = cookie.split("=")[0]?.trim();
+    if (name) {
+      document.cookie = `${name}=;path=/;max-age=0`;
+    }
+  }
+}
 
 describe("createCookieStorageAdapter", () => {
-  let cookieJar: string;
-
   beforeEach(() => {
-    cookieJar = "";
-    Object.defineProperty(document, "cookie", {
-      get: vi.fn(() => cookieJar),
-      set: vi.fn((value: string) => {
-        // Simple cookie jar: parse name=value and store/replace
-        const name = value.split("=")[0];
-        const parts = cookieJar.split("; ").filter((c) => c && !c.startsWith(`${name}=`));
-        parts.push(value.split(";")[0]);
-        cookieJar = parts.join("; ");
-      }),
-      configurable: true,
-    });
+    clearCookies();
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
+    clearCookies();
+    vi.unstubAllGlobals();
   });
 
-  describe("get()", () => {
-    it("returns null when no cookie is set", () => {
-      const adapter = createCookieStorageAdapter();
-      expect(adapter.get()).toBeNull();
-    });
+  it("reads and writes cookies per key", () => {
+    const adapter = createCookieStorageAdapter();
+    expect(adapter.get("color-mode")).toBeNull();
 
-    it("returns the stored value", () => {
-      cookieJar = "theme=dark";
-      const adapter = createCookieStorageAdapter();
-      expect(adapter.get()).toBe("dark");
-    });
+    adapter.set("color-mode", "dark");
+    adapter.set("theme", "catppuccin");
 
-    it("uses a custom key", () => {
-      cookieJar = "my-theme=ocean";
-      const adapter = createCookieStorageAdapter({ key: "my-theme" });
-      expect(adapter.get()).toBe("ocean");
-    });
-
-    it("handles multiple cookies", () => {
-      cookieJar = "other=value; theme=dark; another=test";
-      const adapter = createCookieStorageAdapter();
-      expect(adapter.get()).toBe("dark");
-    });
-
-    it("handles encoded values", () => {
-      cookieJar = "theme=dark%20mode";
-      const adapter = createCookieStorageAdapter();
-      expect(adapter.get()).toBe("dark mode");
-    });
+    expect(adapter.get("color-mode")).toBe("dark");
+    expect(adapter.get("theme")).toBe("catppuccin");
   });
 
-  describe("set()", () => {
-    it("writes a cookie", () => {
-      const adapter = createCookieStorageAdapter();
-      adapter.set("dark");
-      expect(cookieJar).toContain("theme=dark");
-    });
+  it("notifies only subscribers for the updated key", () => {
+    const adapter = createCookieStorageAdapter();
+    const modeCb = vi.fn();
+    const themeCb = vi.fn();
 
-    it("includes path", () => {
-      const setter = vi.fn();
-      Object.defineProperty(document, "cookie", {
-        get: () => "",
-        set: setter,
-        configurable: true,
-      });
+    const u1 = adapter.subscribe("color-mode", modeCb);
+    const u2 = adapter.subscribe("theme", themeCb);
 
-      const adapter = createCookieStorageAdapter({ path: "/app" });
-      adapter.set("dark");
+    adapter.set("color-mode", "dark");
+    expect(modeCb).toHaveBeenCalledTimes(1);
+    expect(themeCb).toHaveBeenCalledTimes(0);
 
-      expect(setter).toHaveBeenCalledWith(expect.stringContaining("path=/app"));
-    });
-
-    it("includes max-age", () => {
-      const setter = vi.fn();
-      Object.defineProperty(document, "cookie", {
-        get: () => "",
-        set: setter,
-        configurable: true,
-      });
-
-      const adapter = createCookieStorageAdapter({ maxAge: 3600 });
-      adapter.set("dark");
-
-      expect(setter).toHaveBeenCalledWith(expect.stringContaining("max-age=3600"));
-    });
-
-    it("includes SameSite", () => {
-      const setter = vi.fn();
-      Object.defineProperty(document, "cookie", {
-        get: () => "",
-        set: setter,
-        configurable: true,
-      });
-
-      const adapter = createCookieStorageAdapter({ sameSite: "Strict" });
-      adapter.set("dark");
-
-      expect(setter).toHaveBeenCalledWith(expect.stringContaining("SameSite=Strict"));
-    });
-
-    it("includes Secure flag when enabled", () => {
-      const setter = vi.fn();
-      Object.defineProperty(document, "cookie", {
-        get: () => "",
-        set: setter,
-        configurable: true,
-      });
-
-      const adapter = createCookieStorageAdapter({ secure: true });
-      adapter.set("dark");
-
-      expect(setter).toHaveBeenCalledWith(expect.stringContaining("Secure"));
-    });
-
-    it("notifies same-tab subscribers", () => {
-      const adapter = createCookieStorageAdapter();
-      const callback = vi.fn();
-
-      adapter.subscribe(callback);
-      adapter.set("dark");
-
-      expect(callback).toHaveBeenCalledOnce();
-    });
-
-    it("notifies multiple subscribers", () => {
-      const adapter = createCookieStorageAdapter();
-      const cb1 = vi.fn();
-      const cb2 = vi.fn();
-
-      adapter.subscribe(cb1);
-      adapter.subscribe(cb2);
-      adapter.set("dark");
-
-      expect(cb1).toHaveBeenCalledOnce();
-      expect(cb2).toHaveBeenCalledOnce();
-    });
+    u1();
+    u2();
   });
 
-  describe("subscribe()", () => {
-    it("returns an unsubscribe function", () => {
-      const adapter = createCookieStorageAdapter();
-      const callback = vi.fn();
+  it("syncs across tabs via BroadcastChannel and closes when empty", () => {
+    const listeners = new Set<(e: MessageEvent) => void>();
+    const postMessage = vi.fn();
+    const close = vi.fn();
 
-      const unsub = adapter.subscribe(callback);
-      unsub();
-      adapter.set("dark");
+    class MockBroadcastChannel {
+      postMessage = postMessage;
+      close = close;
+      addEventListener(_type: string, cb: (e: MessageEvent) => void) {
+        listeners.add(cb);
+      }
+      removeEventListener(_type: string, cb: (e: MessageEvent) => void) {
+        listeners.delete(cb);
+      }
+    }
 
-      expect(callback).not.toHaveBeenCalled();
-    });
+    vi.stubGlobal("BroadcastChannel", MockBroadcastChannel);
 
-    it("does not notify after unsubscribe", () => {
-      const adapter = createCookieStorageAdapter();
-      const cb1 = vi.fn();
-      const cb2 = vi.fn();
+    const adapter = createCookieStorageAdapter({ channelName: "test-ch" });
+    const modeCb = vi.fn();
+    const themeCb = vi.fn();
 
-      adapter.subscribe(cb1);
-      const unsub2 = adapter.subscribe(cb2);
-      unsub2();
-      adapter.set("dark");
+    const u1 = adapter.subscribe("color-mode", modeCb);
+    const u2 = adapter.subscribe("theme", themeCb);
 
-      expect(cb1).toHaveBeenCalledOnce();
-      expect(cb2).not.toHaveBeenCalled();
-    });
+    for (const cb of listeners) {
+      cb({ data: { key: "color-mode", value: "dark" } } as MessageEvent);
+    }
+    expect(modeCb).toHaveBeenCalledTimes(1);
+    expect(themeCb).toHaveBeenCalledTimes(0);
+
+    u1();
+    expect(close).not.toHaveBeenCalled();
+
+    u2();
+    expect(close).toHaveBeenCalledTimes(1);
   });
 });

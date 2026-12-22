@@ -1,0 +1,99 @@
+import { type ReactNode, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { createThemeManager } from "../core/manager.js";
+import type { ThemeManagerOptions } from "../core/types.js";
+import { ThemeContext, type ThemeContextValue } from "./context.js";
+
+export interface ThemeProviderProps<T extends string = string>
+  extends Omit<ThemeManagerOptions<T>, "autoApply"> {
+  children: ReactNode;
+}
+
+export function ThemeProvider<T extends string = string>({
+  children,
+  defaultMode,
+  enableSystem,
+  enableColorScheme,
+  modeAttribute,
+  modeValue,
+  defaultTheme,
+  themes,
+  themeAttribute,
+  themeValue,
+  storage,
+  modeStorageKey,
+  themeStorageKey,
+  disableTransitionOnChange = false,
+  nonce,
+  target,
+}: ThemeProviderProps<T>) {
+  const manager = useMemo(
+    () =>
+      createThemeManager<T>({
+        defaultMode,
+        enableSystem,
+        enableColorScheme,
+        modeAttribute,
+        modeValue,
+        defaultTheme,
+        themes,
+        themeAttribute,
+        themeValue,
+        storage,
+        modeStorageKey,
+        themeStorageKey,
+        disableTransitionOnChange,
+        nonce,
+        target,
+        autoApply: false,
+      }),
+    [
+      defaultMode,
+      enableSystem,
+      enableColorScheme,
+      modeAttribute,
+      modeValue,
+      defaultTheme,
+      themes,
+      themeAttribute,
+      themeValue,
+      storage,
+      modeStorageKey,
+      themeStorageKey,
+      disableTransitionOnChange,
+      nonce,
+      target,
+    ],
+  );
+
+  const state = useSyncExternalStore(
+    manager.subscribe,
+    manager.getSnapshot,
+    manager.getServerSnapshot,
+  );
+
+  const hasMounted = useRef(false);
+
+  useEffect(() => {
+    // Re-apply whenever resolvedMode or theme changes
+    void state.resolvedMode;
+    void state.theme;
+    const shouldDisable = hasMounted.current && disableTransitionOnChange;
+    hasMounted.current = true;
+    manager.apply({ disableTransitions: shouldDisable });
+  }, [manager, state.resolvedMode, state.theme, disableTransitionOnChange]);
+
+  const contextValue = useMemo<ThemeContextValue>(
+    () => ({
+      mode: state.mode,
+      resolvedMode: state.resolvedMode,
+      systemMode: state.systemMode,
+      setMode: manager.setMode,
+      theme: state.theme,
+      themes: state.themes,
+      setTheme: manager.setTheme as (theme: string | ((prev: string) => string)) => void,
+    }),
+    [state, manager],
+  );
+
+  return <ThemeContext.Provider value={contextValue}>{children}</ThemeContext.Provider>;
+}

@@ -1,186 +1,92 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { getThemeScript } from "../script.js";
-import { createMockLocalStorage, createMockMatchMedia, cleanupDOM } from "./helpers.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getThemeScript } from "../core/script.js";
+import { cleanupDOM, createMockLocalStorage, createMockMatchMedia } from "./helpers.js";
+
+function clearCookies() {
+  for (const cookie of document.cookie.split(";")) {
+    const name = cookie.split("=")[0]?.trim();
+    if (name) {
+      document.cookie = `${name}=;path=/;max-age=0`;
+    }
+  }
+}
 
 describe("getThemeScript", () => {
-  it("returns a non-empty string", () => {
+  let store: Record<string, string>;
+  let media: ReturnType<typeof createMockMatchMedia>;
+
+  beforeEach(() => {
+    cleanupDOM();
+    clearCookies();
+    store = createMockLocalStorage();
+    media = createMockMatchMedia(false);
+  });
+
+  afterEach(() => {
+    cleanupDOM();
+    clearCookies();
+    vi.unstubAllGlobals();
+  });
+
+  it("applies default system mode + color-scheme from localStorage", () => {
+    media.setDark(true);
     const script = getThemeScript();
-    expect(script).toBeTruthy();
-    expect(typeof script).toBe("string");
+    eval(script);
+
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
   });
 
-  it("is a self-executing function", () => {
-    const script = getThemeScript();
-    expect(script).toMatch(/^\(function\(\)\{/);
-    expect(script).toMatch(/\}\)\(\)$/);
-  });
+  it("applies both stored mode and stored theme from localStorage", () => {
+    store["color-mode"] = "dark";
+    store.theme = "rose";
 
-  it("includes the default storage key", () => {
-    const script = getThemeScript();
-    expect(script).toContain('"theme"');
-  });
-
-  it("uses a custom storage key", () => {
-    const script = getThemeScript({ storageKey: "my-theme" });
-    expect(script).toContain('"my-theme"');
-  });
-
-  it("includes the default theme", () => {
-    const script = getThemeScript();
-    expect(script).toContain('"system"');
-  });
-
-  it("uses a custom default theme", () => {
-    const script = getThemeScript({ defaultTheme: "dark" });
-    expect(script).toContain('"dark"');
-  });
-
-  it("includes the default attribute", () => {
-    const script = getThemeScript();
-    expect(script).toContain('"data-theme"');
-  });
-
-  it("uses a custom attribute", () => {
-    const script = getThemeScript({ attribute: "class" });
-    expect(script).toContain('"class"');
-  });
-
-  it("handles array attributes", () => {
-    const script = getThemeScript({ attribute: ["data-theme", "class"] });
-    expect(script).toContain('"data-theme"');
-    expect(script).toContain('"class"');
-  });
-
-  it("includes value mapping when provided", () => {
     const script = getThemeScript({
-      value: { dark: "theme-dark", light: "theme-light" },
+      modeAttribute: "class",
+      themeAttribute: "data-theme",
     });
-    expect(script).toContain("theme-dark");
-    expect(script).toContain("theme-light");
+    eval(script);
+
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("rose");
   });
 
-  it("includes media query for system theme detection", () => {
-    const script = getThemeScript();
-    expect(script).toContain("prefers-color-scheme: dark");
+  it("reads mode and theme from cookies when storage is 'cookie'", () => {
+    document.cookie = "color-mode=dark;path=/";
+    document.cookie = "theme=ocean;path=/";
+
+    const script = getThemeScript({
+      storage: "cookie",
+      modeAttribute: "data-mode",
+      themeAttribute: "data-theme",
+    });
+    eval(script);
+
+    expect(document.documentElement.getAttribute("data-mode")).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("ocean");
   });
 
-  it("reads from localStorage", () => {
-    const script = getThemeScript();
-    expect(script).toContain("localStorage.getItem");
+  it("respects modeValue with empty string (only adds .dark)", () => {
+    store["color-mode"] = "light";
+
+    const script = getThemeScript({
+      modeAttribute: "class",
+      modeValue: { light: "", dark: "dark" },
+    });
+    eval(script);
+
+    expect(document.documentElement.className).toBe("");
+    expect(document.documentElement.style.colorScheme).toBe("light");
   });
 
-  it("sets attribute on document.documentElement", () => {
-    const script = getThemeScript();
-    expect(script).toContain("document.documentElement");
-  });
-
-  // --- Script evaluation tests ---
-
-  describe("evaluated output", () => {
-    let mockStorage: Record<string, string>;
-
-    beforeEach(() => {
-      mockStorage = createMockLocalStorage();
-      createMockMatchMedia();
-      cleanupDOM();
+  it("escapes < characters to prevent XSS script breakout", () => {
+    const script = getThemeScript({
+      modeStorageKey: "</script><script>alert(1)</script>",
     });
-
-    afterEach(() => {
-      vi.unstubAllGlobals();
-      cleanupDOM();
-    });
-
-    it("sets data-theme from stored value", () => {
-      mockStorage.theme = "dark";
-      const script = getThemeScript();
-
-      // eslint-disable-next-line no-eval
-      eval(script);
-
-      expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    });
-
-    it("falls back to defaultTheme when nothing is stored", () => {
-      const script = getThemeScript({ defaultTheme: "light" });
-
-      eval(script);
-
-      expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-    });
-
-    it("resolves system theme to dark when OS prefers dark", () => {
-      createMockMatchMedia(true);
-
-      const script = getThemeScript({ defaultTheme: "system" });
-
-      eval(script);
-
-      expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    });
-
-    it("resolves system theme to light when OS prefers light", () => {
-      createMockMatchMedia(false);
-
-      const script = getThemeScript({ defaultTheme: "system" });
-
-      eval(script);
-
-      expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-    });
-
-    it("applies value mapping", () => {
-      mockStorage.theme = "dark";
-      const script = getThemeScript({
-        value: { dark: "theme-dark", light: "theme-light" },
-      });
-
-      eval(script);
-
-      expect(document.documentElement.getAttribute("data-theme")).toBe("theme-dark");
-    });
-
-    it("sets class attribute instead of data attribute", () => {
-      mockStorage.theme = "dark";
-      const script = getThemeScript({ attribute: "class" });
-
-      eval(script);
-
-      expect(document.documentElement.classList.contains("dark")).toBe(true);
-    });
-
-    it("sets multiple attributes", () => {
-      mockStorage.theme = "dark";
-      const script = getThemeScript({
-        attribute: ["data-theme", "data-mode"],
-      });
-
-      eval(script);
-
-      expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-      expect(document.documentElement.getAttribute("data-mode")).toBe("dark");
-    });
-
-    it("does not throw when localStorage is unavailable", () => {
-      vi.stubGlobal("localStorage", {
-        getItem: vi.fn(() => {
-          throw new Error("SecurityError");
-        }),
-      });
-      const script = getThemeScript();
-
-      expect(() => eval(script)).not.toThrow();
-    });
-
-    it("does not resolve system when enableSystem is false", () => {
-      const script = getThemeScript({
-        defaultTheme: "system",
-        enableSystem: false,
-      });
-
-      eval(script);
-
-      // Should set the literal string "system" rather than resolving
-      expect(document.documentElement.getAttribute("data-theme")).toBe("system");
-    });
+    expect(script).not.toContain("</script>");
+    expect(script).toContain("\\u003c/script>");
   });
 });
