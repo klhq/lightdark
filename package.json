@@ -87,11 +87,11 @@
     "vitest": "^4.1.12"
   },
   "keywords": [
-    "lightdark",
     "color-scheme",
     "dark-mode",
     "light-mode",
     "theme",
+    "theme-manager",
     "prefers-color-scheme",
     "framework-agnostic",
     "vanilla",
