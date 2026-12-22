@@ -1,4 +1,4 @@
-import { useTheme } from "lightdark/react";
+import { useTheme } from "@klhapp/theme/react";
 
 const MODES = ["light", "dark", "system"] as const;
 
@@ -9,7 +9,7 @@ function App() {
 
   return (
     <div className="container">
-      <h1>lightdark dogfood</h1>
+      <h1>@klhapp/theme dogfood</h1>
 
       <div className="card">
         <h2>Current state</h2>

@@ -2,21 +2,21 @@
   <img src="https://raw.githubusercontent.com/klhq/lightdark/main/assets/logo.png" width="120" alt="lightdark logo" />
 </p>
 
-<h1 align="center">lightdark</h1>
+<h1 align="center">@klhapp/theme</h1>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/lightdark"><img src="https://img.shields.io/npm/v/lightdark?color=blue" alt="npm version" /></a>
-  <a href="https://www.npmjs.com/package/lightdark"><img src="https://img.shields.io/npm/dm/lightdark" alt="npm downloads" /></a>
+  <a href="https://www.npmjs.com/package/@klhapp/theme"><img src="https://img.shields.io/npm/v/@klhapp/theme?color=blue" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/@klhapp/theme"><img src="https://img.shields.io/npm/dm/@klhapp/theme" alt="npm downloads" /></a>
   <a href="https://github.com/klhq/lightdark/actions/workflows/ci.yml"><img src="https://github.com/klhq/lightdark/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/npm/l/lightdark" alt="license" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/npm/l/@klhapp/theme" alt="license" /></a>
 </p>
 
 Framework-agnostic color-scheme (`mode`) and palette (`theme`) manager with first-class React support. Zero runtime dependencies.
 
 ## Features
 
-- **Framework-agnostic core** — vanilla TypeScript store (`lightdark`) with zero framework dependencies; works in plain JS, Astro, Vue, Svelte, Solid, or any web app
-- **First-class React adapter** — `lightdark/react` built on `useSyncExternalStore` (React 18 & 19, `"use client"` scoped only to the React entrypoint)
+- **Framework-agnostic core** — vanilla TypeScript store (`@klhapp/theme`) with zero framework dependencies; works in plain JS, Astro, Vue, Svelte, Solid, or any web app
+- **First-class React adapter** — `@klhapp/theme/react` built on `useSyncExternalStore` (React 18 & 19, `"use client"` scoped only to the React entrypoint)
 - **Two orthogonal axes (`mode` + `theme`)** — `mode` (`light` | `dark` | `system`) always resolves to `"light" | "dark"` and drives CSS `color-scheme` / `light-dark()` / `.dark`, while `theme` (`default`, `rose`, `ocean`, ...) switches palettes independently
 - **Zero overhead for simple dark mode** — omit `themes` and `data-theme` is never touched
 - **FOUC prevention for localStorage & cookies** — `getThemeScript` (vanilla) and `<ThemeScript />` (React) apply mode, `color-scheme`, and theme before first paint
@@ -27,15 +27,15 @@ Framework-agnostic color-scheme (`mode`) and palette (`theme`) manager with firs
 ## Install
 
 ```bash
-pnpm add lightdark
+pnpm add @klhapp/theme
 ```
 
-React (`>= 18`) is an **optional** peer dependency — only needed if you import from `lightdark/react`.
+React (`>= 18`) is an **optional** peer dependency — only needed if you import from `@klhapp/theme/react`.
 
 ## Quick start (Vanilla / Any Framework)
 
 ```ts
-import { createThemeManager } from "lightdark";
+import { createThemeManager } from "@klhapp/theme";
 
 const manager = createThemeManager({
   defaultMode: "system",
@@ -53,7 +53,7 @@ const unsubscribe = manager.subscribe(() => {
 ## Quick start (React)
 
 ```tsx
-import { ThemeProvider, useTheme } from "lightdark/react";
+import { ThemeProvider, useTheme } from "@klhapp/theme/react";
 
 function App() {
   return (
@@ -88,7 +88,7 @@ function ThemeControls() {
 ### Vanilla / Astro / HTML
 
 ```ts
-import { getThemeScript } from "lightdark";
+import { getThemeScript } from "@klhapp/theme";
 
 const inlineScript = getThemeScript({
   storage: "localStorage", // or "cookie"
@@ -100,7 +100,7 @@ const inlineScript = getThemeScript({
 ### React / Next.js App Router
 
 ```tsx
-import { ThemeProvider, ThemeScript } from "lightdark/react";
+import { ThemeProvider, ThemeScript } from "@klhapp/theme/react";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -119,7 +119,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 ## Cookie Storage
 
 ```ts
-import { createCookieStorageAdapter, createThemeManager } from "lightdark";
+import { createCookieStorageAdapter, createThemeManager } from "@klhapp/theme";
 
 const manager = createThemeManager({
   storage: createCookieStorageAdapter({ sameSite: "Lax" }),
