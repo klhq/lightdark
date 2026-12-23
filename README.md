@@ -30,7 +30,24 @@ Framework-agnostic color-scheme (`mode`) and palette (`theme`) manager with firs
 pnpm add @klhapp/theme
 ```
 
-React (`>= 18`) is an **optional** peer dependency, only needed when importing from `@klhapp/theme/react`.
+All framework peer dependencies (`react`, `react-dom`, `vue`, `solid-js`, `preact`) are **optional** — install only what your app uses.
+
+### Entrypoints
+
+| Subpath | Description |
+| --- | --- |
+| `@klhapp/theme` | Framework-agnostic core manager, storage adapters, DOM/system helpers, `getThemeScript`, `parseThemeCookies` |
+| `@klhapp/theme/react` | React 18 & 19 adapter (`ThemeProvider`, `useTheme`, `useSystemMode`, `ThemeScript`, `"use client"`) |
+| `@klhapp/theme/react/script` | Directive-free `<ThemeScript />` for React Server Components (0 bytes client JS) |
+| `@klhapp/theme/vue` | Vue 3 / Nuxt adapter (`createThemePlugin`, `provideTheme`, `useTheme`, `useSystemMode`) |
+| `@klhapp/theme/svelte` | Svelte 4 & 5 readable stores (`createThemeStore`, `systemMode`) |
+| `@klhapp/theme/solid` | SolidJS 1.8+ & 2.x adapter (`ThemeProvider`, `useTheme`, `useSystemMode`) |
+| `@klhapp/theme/preact` | Preact adapter (`ThemeProvider`, `useTheme`, `useSystemMode`, `ThemeScript`) |
+| `@klhapp/theme/astro` | Astro FOUC script with `astro:after-swap` View Transitions support (`getAstroThemeScript`) |
+| `@klhapp/theme/ssr` | Pure server/edge entrypoint (`parseThemeCookies`, `getThemeScript`, zero DOM code) |
+| `@klhapp/theme/meta` | `<meta name="theme-color">` sync helper (`applyThemeColor`, `syncThemeColor`) |
+| `@klhapp/theme/transition` | View Transitions API helper (`withThemeTransition` with `fade` and `circle` reveal) |
+| `@klhapp/theme/tailwind` | Tailwind CSS v4 `@custom-variant dark` rule (`@import "@klhapp/theme/tailwind";`) |
 
 ## Quick Start
 
@@ -303,6 +320,91 @@ const unsub = syncThemeColor(manager, { light: "#ffffff", dark: "#0b0f19" });
 ### Tailwind v4 (`@klhapp/theme/tailwind`)
 
 Import `@import "@klhapp/theme/tailwind";` (or `@klhapp/theme/tailwind.css`) after `@import "tailwindcss";` to bind Tailwind v4's `dark:` variant to `.dark`.
+
+### Vue 3 / Nuxt (`@klhapp/theme/vue`)
+
+```ts
+import { createApp } from "vue";
+import { createThemePlugin } from "@klhapp/theme/vue";
+import App from "./App.vue";
+
+createApp(App)
+  .use(createThemePlugin({ themes: ["default", "rose", "ocean"] as const }))
+  .mount("#app");
+```
+
+Inside a component, call `useTheme()`, or use `provideTheme()` instead of the plugin for subtree-scoped state. `useSystemMode()` returns a standalone readonly ref.
+
+### Svelte 4 & 5 (`@klhapp/theme/svelte`)
+
+```ts
+import { createThemeStore, systemMode } from "@klhapp/theme/svelte";
+
+export const theme = createThemeStore({
+  themes: ["default", "rose", "ocean"] as const,
+});
+// In Svelte components: $theme.resolvedMode, theme.setMode("dark"), $systemMode
+```
+
+### SolidJS (`@klhapp/theme/solid`)
+
+```tsx
+import { ThemeProvider, useTheme } from "@klhapp/theme/solid";
+
+function Controls() {
+  const { mode, resolvedMode, setMode, theme, setTheme } = useTheme<"default" | "rose">();
+  return <button onClick={() => setMode(resolvedMode() === "dark" ? "light" : "dark")}>{mode()}</button>;
+}
+
+// Wrap app root with <ThemeProvider themes={["default", "rose"]}>...</ThemeProvider>
+```
+
+> Note: `ThemeProvider` reads its options once on mount (standard Solid component semantics).
+
+### Astro (`@klhapp/theme/astro`)
+
+```astro
+---
+import { getAstroThemeScript } from "@klhapp/theme/astro";
+const themeScript = getAstroThemeScript({ storage: "localStorage" });
+---
+<script is:inline set:html={themeScript} />
+```
+
+Automatically re-applies `mode`, `color-scheme`, and `theme` on `astro:after-swap` during `<ClientRouter />` View Transitions without registering duplicate listeners. Pass `persistOnSwap: false` to disable.
+
+### Preact (`@klhapp/theme/preact`)
+
+Same API as `@klhapp/theme/react` (`ThemeProvider`, `useTheme`, `useSystemMode`, `ThemeScript`), built on `preact` and `preact/hooks` for Preact, Deno Fresh, and Astro Islands.
+
+### View Transitions (`@klhapp/theme/transition`)
+
+Wrap any mode/theme update with `document.startViewTransition`, with automatic fallback for unsupported browsers, SSR, and `prefers-reduced-motion: reduce`:
+
+```ts
+import { withThemeTransition } from "@klhapp/theme/transition";
+
+button.addEventListener("click", (event) => {
+  void withThemeTransition(() => manager.setMode("dark"), {
+    type: "circle", // or "fade" (default)
+    origin: event,
+  });
+});
+```
+
+When using `type: "circle"`, disable the browser's default cross-fade so it does not overlap the circular reveal:
+
+```css
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+```
+
+### Server / Edge (`@klhapp/theme/ssr`)
+
+Lightweight server-only entrypoint exporting `parseThemeCookies` and `getThemeScript` with zero DOM/window/localStorage/matchMedia code (ideal for Hono, Cloudflare Workers, Deno, or non-bundling Node servers).
 
 ## Migrating from `@klh-app/use-theme` (v1) to `@klhapp/theme` (v2)
 

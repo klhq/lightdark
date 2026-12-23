@@ -15,6 +15,11 @@ import {
 } from "../index.js";
 import { applyThemeColor } from "../meta/index.js";
 import { ThemeProvider, ThemeScript, useSystemMode, useTheme } from "../react/index.js";
+import {
+  getThemeScript as getSsrThemeScript,
+  parseThemeCookies as parseSsrThemeCookies,
+} from "../ssr/index.js";
+import { withThemeTransition } from "../transition/index.js";
 
 function SsrConsumer() {
   const { mode, resolvedMode, systemMode, theme } = useTheme<"default" | "rose">();
@@ -110,5 +115,26 @@ describe("SSR safety (Node environment without window/document)", () => {
     expect(html).toContain('data-system="undefined"');
     expect(html).toContain('data-hook-system="undefined"');
     expect(html).toContain('data-theme="rose"');
+  });
+
+  it("exports pure server helpers from @klhapp/theme/ssr in Node", () => {
+    const parsed = parseSsrThemeCookies("color-mode=dark; theme=ocean", {
+      themes: ["default", "ocean"] as const,
+    });
+    expect(parsed).toEqual({
+      mode: "dark",
+      resolvedMode: "dark",
+      colorScheme: "dark",
+      theme: "ocean",
+    });
+
+    const script = getSsrThemeScript({ storage: "cookie", defaultMode: "system" });
+    expect(script).toContain("document.cookie");
+  });
+
+  it("runs withThemeTransition callback directly in Node without document", async () => {
+    const update = vi.fn();
+    await withThemeTransition(update, { type: "circle" });
+    expect(update).toHaveBeenCalledTimes(1);
   });
 });
