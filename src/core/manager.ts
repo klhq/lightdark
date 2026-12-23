@@ -121,6 +121,8 @@ export function createThemeManager<T extends string = string>(
       modeAttribute,
       modeValue,
       enableColorScheme,
+      colorScheme:
+        snapshot.mode === SYSTEM_MODE && enableSystem ? "light dark" : snapshot.resolvedMode,
     });
 
     applyTheme(snapshot.theme, {

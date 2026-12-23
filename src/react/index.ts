@@ -12,4 +12,10 @@ export { ThemeScript } from "./script.js";
 export type { ThemeScriptProps } from "./script.js";
 
 // Shared types
-export type { ColorMode, ResolvedMode, ThemeStorage, ThemeState } from "../core/types.js";
+export type {
+  ColorMode,
+  ResolvedMode,
+  ColorScheme,
+  ThemeStorage,
+  ThemeState,
+} from "../core/types.js";

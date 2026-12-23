@@ -91,16 +91,19 @@ describe("parseThemeCookies", () => {
     expect(parseThemeCookies(null)).toEqual({
       mode: "system",
       resolvedMode: undefined,
+      colorScheme: "light dark",
       theme: "",
     });
     expect(parseThemeCookies(undefined, { defaultMode: "dark", defaultTheme: "rose" })).toEqual({
       mode: "dark",
       resolvedMode: "dark",
+      colorScheme: "dark",
       theme: "rose",
     });
     expect(parseThemeCookies("", { themes: ["default", "rose"] as const })).toEqual({
       mode: "system",
       resolvedMode: undefined,
+      colorScheme: "light dark",
       theme: "default",
     });
   });
@@ -109,18 +112,21 @@ describe("parseThemeCookies", () => {
     expect(parseThemeCookies("session=abc; color-mode=dark; theme=ocean")).toEqual({
       mode: "dark",
       resolvedMode: "dark",
+      colorScheme: "dark",
       theme: "ocean",
     });
 
     expect(parseThemeCookies("color-mode=light; theme=rose")).toEqual({
       mode: "light",
       resolvedMode: "light",
+      colorScheme: "light",
       theme: "rose",
     });
 
     expect(parseThemeCookies("color-mode=system; theme=rose")).toEqual({
       mode: "system",
       resolvedMode: undefined,
+      colorScheme: "light dark",
       theme: "rose",
     });
   });
@@ -133,6 +139,7 @@ describe("parseThemeCookies", () => {
     expect(result).toEqual({
       mode: "dark",
       resolvedMode: "dark",
+      colorScheme: "dark",
       theme: "catppuccin",
     });
   });
@@ -146,6 +153,7 @@ describe("parseThemeCookies", () => {
     expect(result).toEqual({
       mode: "light",
       resolvedMode: "light",
+      colorScheme: "light",
       theme: "rose",
     });
 
@@ -155,6 +163,7 @@ describe("parseThemeCookies", () => {
     expect(validResult).toEqual({
       mode: "dark",
       resolvedMode: "dark",
+      colorScheme: "dark",
       theme: "ocean",
     });
   });
@@ -168,6 +177,7 @@ describe("parseThemeCookies", () => {
     ).toEqual({
       mode: "dark",
       resolvedMode: "dark",
+      colorScheme: "dark",
       theme: "catppuccin mocha",
     });
 
@@ -180,6 +190,7 @@ describe("parseThemeCookies", () => {
     ).toEqual({
       mode: "light",
       resolvedMode: "light",
+      colorScheme: "light",
       theme: "default",
     });
   });
@@ -188,6 +199,7 @@ describe("parseThemeCookies", () => {
     expect(parseThemeCookies("flag; token=a=b=c; color-mode=dark; theme=a=b")).toEqual({
       mode: "dark",
       resolvedMode: "dark",
+      colorScheme: "dark",
       theme: "a=b",
     });
   });

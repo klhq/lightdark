@@ -25,6 +25,7 @@ export type {
 export type {
   ColorMode,
   ResolvedMode,
+  ColorScheme,
   ThemeStorage,
   ThemeState,
   ThemeManagerOptions,
