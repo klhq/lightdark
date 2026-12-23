@@ -24,6 +24,11 @@ function injectThemeScript(): Plugin {
 
 export default defineConfig({
   base: process.env.BASE_URL ?? "/",
+  build: {
+    // Preserve native CSS light-dark() instead of LightningCSS downgrading it to
+    // --lightningcss-light/--lightningcss-dark (which breaks runtime style.colorScheme).
+    cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"],
+  },
   resolve: {
     dedupe: ["react", "react-dom", "react/jsx-runtime"],
   },

@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light dark;
   --bg: light-dark(#f8fafc, #0b0f19);
   --surface: light-dark(#ffffff, #111827);
   --surface-subtle: light-dark(#f1f5f9, #1e293b);
@@ -50,9 +51,9 @@
   --accent-contrast: light-dark(#ffffff, #071813);
 }
 
-/* Disable browser default cross-fade so circle reveal renders cleanly */
-::view-transition-old(root),
-::view-transition-new(root) {
+/* Disable browser default cross-fade only during circle reveal so Fade mode still animates */
+:root[data-vt="circle"]::view-transition-old(root),
+:root[data-vt="circle"]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
