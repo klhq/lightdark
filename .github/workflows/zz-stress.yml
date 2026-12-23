@@ -8,11 +8,12 @@ permissions:
 jobs:
   stress:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [windows-latest]
+        browser: [firefox, chromium, webkit]
         code: [old, new]
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +28,6 @@ jobs:
         run: git checkout origin/main -- src/core
       - run: pnpm build
       - run: pnpm --dir e2e install --frozen-lockfile
-      - run: pnpm --dir e2e exec playwright install --with-deps firefox
+      - run: pnpm --dir e2e exec playwright install --with-deps ${{ matrix.browser }}
       - run: pnpm --dir e2e build
-      - run: pnpm --dir e2e exec playwright test zz-stress --project=firefox --repeat-each=60 --reporter=line
+      - run: pnpm --dir e2e exec playwright test zz-stress --project=${{ matrix.browser }} --repeat-each=60 --reporter=line
