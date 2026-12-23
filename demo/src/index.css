@@ -323,7 +323,47 @@ pre code {
   border-radius: 10px;
   padding: 0.85rem 1rem;
   overflow-x: auto;
-  line-height: 1.55;
+  line-height: 1.6;
+}
+
+/* Syntax highlighting tokens (auto-adapt via CSS light-dark()) */
+.tok-comment {
+  color: light-dark(#64748b, #6b7280);
+  font-style: italic;
+}
+
+.tok-keyword {
+  color: light-dark(#7c3aed, #c084fc);
+  font-weight: 500;
+}
+
+.tok-string {
+  color: light-dark(#059669, #34d399);
+}
+
+.tok-fn {
+  color: light-dark(#2563eb, #60a5fa);
+}
+
+.tok-type {
+  color: light-dark(#d97706, #fbbf24);
+}
+
+.tok-tag {
+  color: light-dark(#dc2626, #f87171);
+}
+
+.tok-attr {
+  color: light-dark(#0284c7, #38bdf8);
+}
+
+.tok-number {
+  color: light-dark(#db2777, #f472b6);
+}
+
+.tok-fence {
+  color: light-dark(#94a3b8, #64748b);
+  font-weight: 600;
 }
 
 .state-list {
