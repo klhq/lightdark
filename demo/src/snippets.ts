@@ -44,7 +44,7 @@ const { mode, resolvedMode, setMode, theme, setTheme } = useTheme();`,
   },
   {
     id: "svelte",
-    label: "Svelte 4/5",
+    label: "Svelte 5",
     subpath: "@klhapp/theme/svelte",
     code: `import { createThemeStore, systemMode } from "@klhapp/theme/svelte";
 

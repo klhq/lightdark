@@ -5,3 +5,8 @@ allowBuilds:
   esbuild: true
   sharp: false
 minimumReleaseAge: 0
+# Patched versions of packages that the tests install but do not depend on.
+overrides:
+  "vue@3.3>@vue/server-renderer": "^3.5.42"
+  "css-select>domutils": "^4.1.0"
+  "css-what": "^8.1.0"

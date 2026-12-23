@@ -20,8 +20,7 @@ export const FRAMEWORKS = [
   { id: "preact-11", app: "preact.js", alias: { preact: "preact-11" }, hydrates: true },
   { id: "vue-3.3", app: "vue.js", alias: { vue: "vue-3.3" } },
   { id: "vue-3.5", app: "vue.js", alias: { vue: "vue-3.5" } },
-  { id: "svelte-4", app: "svelte-4.js", alias: { svelte: "svelte-4" } },
-  { id: "svelte-5", app: "svelte-5.js", alias: { svelte: "svelte-5" } },
+  { id: "svelte-5", app: "svelte.js", alias: { svelte: "svelte-5" } },
   { id: "solid-1", app: "solid-1.js", alias: { "solid-js": "solid-js-1" } },
   {
     id: "solid-2",

@@ -45,7 +45,7 @@ const svelte = (version) => ({
       const { compile } = await import(`${version}/compiler`);
       const { js } = compile(readFileSync(path, "utf8"), {
         filename: path,
-        generate: version === "svelte-4" ? "dom" : "client",
+        generate: "client",
       });
       return { contents: js.code, loader: "js" };
     });
