@@ -1,5 +1,5 @@
 import { type ComponentChildren, createContext, h } from "preact";
-import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useContext, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { createThemeManager } from "../core/manager.js";
 import { getThemeScript, type ThemeScriptOptions } from "../core/script.js";
 import { getSystemMode, subscribeSystemMode } from "../core/system.js";
@@ -103,28 +103,27 @@ export function ThemeProvider<T extends string = string>({
     ],
   );
 
-  const [state, setState] = useState<ThemeState<T>>(() => manager.getSnapshot());
+  // Start from the server's values so hydration matches, then switch to the real ones
+  // in a layout effect, before the browser paints.
+  const [state, setState] = useState<ThemeState<T>>(() => manager.getServerSnapshot());
   const hasMounted = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    manager.apply({ disableTransitions: hasMounted.current && disableTransitionOnChange });
+    hasMounted.current = true;
     setState(manager.getSnapshot());
+
     const unsub = manager.subscribe(() => {
+      // Update the page here, not in an effect. Preact runs effects after a frame, which
+      // is too late for view transitions and for descendants that read computed styles.
+      manager.apply();
       setState(manager.getSnapshot());
     });
     return () => {
       unsub();
       manager.destroy();
     };
-  }, [manager]);
-
-  useEffect(() => {
-    void state.mode;
-    void state.resolvedMode;
-    void state.theme;
-    const shouldDisable = hasMounted.current && disableTransitionOnChange;
-    hasMounted.current = true;
-    manager.apply({ disableTransitions: shouldDisable });
-  }, [manager, state.mode, state.resolvedMode, state.theme, disableTransitionOnChange]);
+  }, [manager, disableTransitionOnChange]);
 
   const contextValue = useMemo<UseThemeReturn<string>>(
     () => ({
@@ -160,9 +159,9 @@ export function useTheme<T extends string = string>(): UseThemeReturn<T> {
  * Standalone Preact hook for the OS color scheme preference.
  */
 export function useSystemMode(): ResolvedMode | undefined {
-  const [mode, setMode] = useState<ResolvedMode | undefined>(() => getSystemMode());
+  const [mode, setMode] = useState<ResolvedMode | undefined>(undefined);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setMode(getSystemMode());
     return subscribeSystemMode(() => {
       setMode(getSystemMode());
