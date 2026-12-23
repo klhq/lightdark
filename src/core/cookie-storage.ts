@@ -100,12 +100,9 @@ export function parseThemeCookies<T extends string = string>(
   const colorScheme: ColorScheme = mode === SYSTEM_MODE ? "light dark" : mode;
 
   const rawTheme = readCookieFromString(header, themeStorageKey);
-  let theme: T = defaultTheme;
-  if (rawTheme) {
-    if (themes.length === 0 || themes.includes(rawTheme as T)) {
-      theme = rawTheme as T;
-    }
-  }
+  const theme = (
+    rawTheme && (themes.length === 0 || themes.includes(rawTheme as T)) ? rawTheme : defaultTheme
+  ) as T;
 
   return { mode, resolvedMode, colorScheme, theme };
 }
