@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { type ReactNode, useInsertionEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { createThemeManager } from "../core/manager.js";
 import type { ThemeManagerOptions } from "../core/types.js";
 import { ThemeContext, type ThemeContextValue } from "./context.js";
@@ -79,7 +79,9 @@ export function ThemeProvider<T extends string = string>({
 
   const hasMounted = useRef(false);
 
-  useEffect(() => {
+  // An insertion effect runs before every layout and passive effect in the tree, so
+  // descendants that read computed styles in an effect see the new colors.
+  useInsertionEffect(() => {
     // Re-apply whenever mode, resolvedMode, or theme changes
     // (mode changes e.g. system -> dark can change color-scheme even when resolvedMode stays dark)
     void state.mode;

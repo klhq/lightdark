@@ -195,7 +195,7 @@ From `@klhapp/theme/react`. See the [guide](./frameworks.md#react).
 | `<ThemeProvider>` | Takes the [manager options](#options) as props, except `autoApply`. |
 | `useTheme<T>()` | Returns the [state](#state), `setMode`, and `setTheme`. Throws outside a provider. |
 | `useSystemMode()` | The device setting, or `undefined` on the server. Needs no provider. |
-| `<ThemeScript>` | Renders the inline script. Takes the [`getThemeScript` options](#getthemescript) and `nonce` as props. |
+| `<ThemeScript>` | Renders the inline script in a server-rendered `<head>`. [Not for client-only apps](./first-paint.md#inline-script). Takes the [`getThemeScript` options](#getthemescript) and `nonce` as props. |
 
 In Server Components, import `ThemeScript` from `@klhapp/theme/react/script`.
 

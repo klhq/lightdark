@@ -1,4 +1,5 @@
-import { h, render } from "preact";
+import { h, hydrate, render } from "preact";
+import { useEffect, useLayoutEffect } from "preact/hooks";
 import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider, ThemeScript, useSystemMode, useTheme } from "../preact/index.js";
@@ -25,6 +26,25 @@ function Outside(props: { onError: (err: unknown) => void }) {
 function Sys(props: { onValue: (value: "light" | "dark" | undefined) => void }) {
   props.onValue(useSystemMode());
   return null;
+}
+
+/** Records the class on `<html>` at the moment each kind of effect runs. */
+function Chart({ seen }: { seen: string[] }) {
+  const { resolvedMode } = useTheme();
+  useLayoutEffect(() => {
+    seen.push(`layout ${resolvedMode}:${document.documentElement.className}`);
+  }, [resolvedMode, seen]);
+  useEffect(() => {
+    seen.push(`effect ${resolvedMode}:${document.documentElement.className}`);
+  }, [resolvedMode, seen]);
+  return null;
+}
+
+function Label({ renders }: { renders: string[] }) {
+  const { resolvedMode } = useTheme();
+  const system = useSystemMode();
+  renders.push(`${resolvedMode}:${system}`);
+  return h("p", { title: resolvedMode }, resolvedMode);
 }
 
 describe("@klhapp/theme/preact", () => {
@@ -128,6 +148,75 @@ describe("@klhapp/theme/preact", () => {
       media.setDark(true);
     });
     expect(current).toBe("dark");
+  });
+
+  it("updates <html> before the effects of descendants run", () => {
+    const seen: string[] = [];
+    let api!: ReturnType<typeof useTheme<"default" | "rose">>;
+    const onApi = (next: typeof api) => {
+      api = next;
+    };
+    act(() => {
+      render(h(ThemeProvider, null, h(Consumer, { onApi }), h(Chart, { seen })), container);
+    });
+
+    seen.length = 0;
+    act(() => {
+      api.setMode("dark");
+    });
+    expect(seen).toEqual(["layout dark:dark", "effect dark:dark"]);
+  });
+
+  it("updates <html> synchronously, so a view transition captures the new colors", () => {
+    let api!: ReturnType<typeof useTheme<"default" | "rose">>;
+    act(() => {
+      render(
+        h(
+          ThemeProvider,
+          null,
+          h(Consumer, {
+            onApi: (next) => {
+              api = next;
+            },
+          }),
+        ),
+        container,
+      );
+    });
+
+    act(() => {
+      api.setMode("dark");
+      expect(document.documentElement.className).toBe("dark");
+    });
+  });
+
+  it("hydrates with the server's values, then updates text and attributes", () => {
+    localStorage.setItem("color-mode", "dark");
+    const renders: string[] = [];
+    container.innerHTML = '<p title="light">light</p>';
+
+    act(() => {
+      hydrate(h(ThemeProvider, null, h(Label, { renders })), container);
+    });
+
+    expect(renders[0]).toBe("light:undefined");
+    expect(renders.at(-1)).toBe("dark:light");
+    expect(container.innerHTML).toBe('<p title="dark">dark</p>');
+    expect(document.documentElement.className).toBe("dark");
+  });
+
+  it("applies options that change after mount", () => {
+    const app = (forcedMode?: "dark") => h(ThemeProvider, { forcedMode }, null);
+    act(() => {
+      render(app(), container);
+    });
+    expect(document.documentElement.className).toBe("light");
+
+    act(() => {
+      render(app("dark"), container);
+    });
+    expect(document.documentElement.className).toBe("dark");
+    expect(media.listenerCount()).toBe(1);
   });
 
   it("ThemeScript renders inline script with optional nonce", () => {

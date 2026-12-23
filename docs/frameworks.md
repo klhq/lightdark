@@ -25,7 +25,9 @@ Requires React 18 or later. The [README](../README.md#react) has a complete exam
 
 ## Preact
 
-Import from `@klhapp/theme/preact`. The API and the advice are the same as for React, except for [hydration](./first-paint.md#hydration).
+Requires Preact 10 or later. Import from `@klhapp/theme/preact`. The API and the advice are the same as for React.
+
+One difference: the first render always uses your defaults, even without server rendering. The saved choice replaces them before the browser paints.
 
 ```tsx
 import { ThemeProvider, useTheme } from "@klhapp/theme/preact";
@@ -76,6 +78,8 @@ const { resolvedMode, setMode } = useTheme();
 
 Without a plugin, call `provideTheme(options)` in a parent component. It returns the same object as `useTheme()`. Use that return value in the parent itself, because `useTheme()` only finds state provided by an ancestor.
 
+Options are read once, so pass plain values, not refs.
+
 ## Svelte
 
 The store follows Svelte's store contract, so it works in Svelte 4 and 5. Create it once in a module:
@@ -92,10 +96,12 @@ export const theme = createThemeStore({ themes: ["default", "rose"] as const });
   import { theme } from "./theme";
 </script>
 
-<button on:click={() => theme.setMode($theme.resolvedMode === "dark" ? "light" : "dark")}>
+<button onclick={() => theme.setMode($theme.resolvedMode === "dark" ? "light" : "dark")}>
   {$theme.resolvedMode}
 </button>
 ```
+
+In Svelte 4, write `on:click` instead of `onclick`. In Svelte 5 code outside components, such as `.svelte.ts` files, `$theme` is not available: use [`fromStore(theme).current`](https://svelte.dev/docs/svelte/svelte-store#fromStore).
 
 `systemMode` is a separate store with the device setting.
 
@@ -124,7 +130,7 @@ export const App = () => (
 );
 ```
 
-State values are accessors, so call them. `ThemeProvider` reads its options once, when it is created, and later changes to its props have no effect.
+State values are accessors, so call them. `ThemeProvider` reads its options once, when it is created, and later changes to its props have no effect. In development, Solid 2 logs `STRICT_READ_UNTRACKED` if you pass it a reactive value.
 
 ## Astro
 

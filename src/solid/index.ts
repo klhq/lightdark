@@ -1,6 +1,6 @@
 import {
   type Accessor,
-  type Element as SolidElement,
+  type Component,
   createComponent,
   createContext,
   createMemo,
@@ -19,6 +19,9 @@ import type {
   ThemeState,
   ThemeStorage,
 } from "../core/types.js";
+
+/** Solid 1 names this type `JSX.Element` and Solid 2 names it `Element`, so derive it. */
+type SolidElement = ReturnType<typeof createComponent>;
 
 export interface UseThemeReturn<T extends string = string> {
   mode: Accessor<ColorMode>;
@@ -85,14 +88,17 @@ export function ThemeProvider<T extends string = string>(
     setTheme: manager.setTheme,
   };
 
-  const Provider =
-    "Provider" in ThemeContext
-      ? (ThemeContext as unknown as { Provider: typeof ThemeContext }).Provider
-      : ThemeContext;
+  // Solid 1 has `Context.Provider`. In Solid 2 the context is itself the provider.
+  const Provider = ("Provider" in ThemeContext
+    ? ThemeContext.Provider
+    : ThemeContext) as unknown as Component<{
+    value: UseThemeReturn<string>;
+    children?: SolidElement;
+  }>;
 
   return createComponent(Provider, {
     value: api as unknown as UseThemeReturn<string>,
-    get children() {
+    get children(): SolidElement {
       return props.children;
     },
   });

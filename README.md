@@ -90,7 +90,7 @@ const tag = `<script>${script}</script>`;
 
 ### React
 
-`ThemeProvider` replaces the manager, and `ThemeScript` replaces the inline script:
+`ThemeProvider` replaces the manager. You still need the inline script from step 3:
 
 ```tsx
 import { ThemeProvider, useTheme } from "@klhapp/theme/react";
@@ -124,7 +124,7 @@ function Controls() {
 }
 ```
 
-Server-rendering? See [Next.js and React SSR](https://github.com/klhq/theme/blob/main/docs/first-paint.md#nextjs-app-router).
+Client-only with Vite? [Add the script at build time](https://github.com/klhq/theme/blob/main/docs/first-paint.md#inline-script). Server-rendering? Use the `ThemeScript` component: see [Next.js App Router](https://github.com/klhq/theme/blob/main/docs/first-paint.md#nextjs-app-router).
 
 ## Before you ship
 

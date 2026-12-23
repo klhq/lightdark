@@ -1,5 +1,5 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
-import { StrictMode } from "react";
+import { StrictMode, useEffect, useLayoutEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider, ThemeScript, useSystemMode, useTheme } from "../react/index.js";
 import { cleanupDOM, createMockLocalStorage, createMockMatchMedia } from "./helpers.js";
@@ -35,6 +35,18 @@ function ForcedConsumer() {
       <span data-testid="forced-theme">{forcedTheme ?? ""}</span>
     </div>
   );
+}
+
+/** Records the class on `<html>` at the moment each kind of effect runs. */
+function Chart({ seen }: { seen: string[] }) {
+  const { resolvedMode } = useTheme();
+  useLayoutEffect(() => {
+    seen.push(`layout ${resolvedMode}:${document.documentElement.className}`);
+  }, [resolvedMode, seen]);
+  useEffect(() => {
+    seen.push(`effect ${resolvedMode}:${document.documentElement.className}`);
+  }, [resolvedMode, seen]);
+  return null;
 }
 
 describe("@klhapp/theme/react", () => {
@@ -139,6 +151,23 @@ describe("@klhapp/theme/react", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(document.documentElement.style.colorScheme).toBe("dark");
     expect(document.documentElement.getAttribute("data-theme")).toBe("rose");
+  });
+
+  it("updates <html> before the effects of descendants run", () => {
+    const seen: string[] = [];
+    render(
+      <ThemeProvider>
+        <Consumer />
+        <Chart seen={seen} />
+      </ThemeProvider>,
+    );
+    expect(seen).toEqual(["layout light:light", "effect light:light"]);
+
+    seen.length = 0;
+    act(() => {
+      screen.getByRole("button", { name: "dark" }).click();
+    });
+    expect(seen).toEqual(["layout dark:dark", "effect dark:dark"]);
   });
 
   it("ThemeScript renders inline script with optional nonce", () => {
