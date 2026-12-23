@@ -116,7 +116,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-## Cookie Storage
+## Cookie Storage & SSR
 
 ```ts
 import { createCookieStorageAdapter, createThemeManager } from "@klhapp/theme";
@@ -124,6 +124,17 @@ import { createCookieStorageAdapter, createThemeManager } from "@klhapp/theme";
 const manager = createThemeManager({
   storage: createCookieStorageAdapter({ sameSite: "Lax" }),
 });
+```
+
+On the server, use `parseThemeCookies` to read the `Cookie` header and render the initial `<html>` attributes with zero flash:
+
+```ts
+import { parseThemeCookies } from "@klhapp/theme";
+
+const { mode, resolvedMode, theme } = parseThemeCookies(request.headers.get("cookie"), {
+  themes: ["default", "rose", "ocean"] as const,
+});
+// resolvedMode is "light" | "dark" | undefined (undefined when mode === "system")
 ```
 
 ## License

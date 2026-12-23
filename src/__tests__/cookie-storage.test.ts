@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createCookieStorageAdapter } from "../core/cookie-storage.js";
+import { createCookieStorageAdapter, parseThemeCookies } from "../core/cookie-storage.js";
 
 function clearCookies() {
   for (const cookie of document.cookie.split(";")) {
@@ -83,5 +83,112 @@ describe("createCookieStorageAdapter", () => {
 
     u2();
     expect(close).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("parseThemeCookies", () => {
+  it("returns defaults when cookie header is null, undefined, or empty", () => {
+    expect(parseThemeCookies(null)).toEqual({
+      mode: "system",
+      resolvedMode: undefined,
+      theme: "",
+    });
+    expect(parseThemeCookies(undefined, { defaultMode: "dark", defaultTheme: "rose" })).toEqual({
+      mode: "dark",
+      resolvedMode: "dark",
+      theme: "rose",
+    });
+    expect(parseThemeCookies("", { themes: ["default", "rose"] as const })).toEqual({
+      mode: "system",
+      resolvedMode: undefined,
+      theme: "default",
+    });
+  });
+
+  it("parses valid mode and theme cookies from a Cookie header", () => {
+    expect(parseThemeCookies("session=abc; color-mode=dark; theme=ocean")).toEqual({
+      mode: "dark",
+      resolvedMode: "dark",
+      theme: "ocean",
+    });
+
+    expect(parseThemeCookies("color-mode=light; theme=rose")).toEqual({
+      mode: "light",
+      resolvedMode: "light",
+      theme: "rose",
+    });
+
+    expect(parseThemeCookies("color-mode=system; theme=rose")).toEqual({
+      mode: "system",
+      resolvedMode: undefined,
+      theme: "rose",
+    });
+  });
+
+  it("supports custom storage keys", () => {
+    const result = parseThemeCookies("app-mode=dark; app-palette=catppuccin", {
+      modeStorageKey: "app-mode",
+      themeStorageKey: "app-palette",
+    });
+    expect(result).toEqual({
+      mode: "dark",
+      resolvedMode: "dark",
+      theme: "catppuccin",
+    });
+  });
+
+  it("validates mode and theme allowlist, falling back to defaults on invalid values", () => {
+    const result = parseThemeCookies("color-mode=invalid; theme=unknown", {
+      defaultMode: "light",
+      themes: ["default", "rose", "ocean"] as const,
+      defaultTheme: "rose",
+    });
+    expect(result).toEqual({
+      mode: "light",
+      resolvedMode: "light",
+      theme: "rose",
+    });
+
+    const validResult = parseThemeCookies("color-mode=dark; theme=ocean", {
+      themes: ["default", "rose", "ocean"] as const,
+    });
+    expect(validResult).toEqual({
+      mode: "dark",
+      resolvedMode: "dark",
+      theme: "ocean",
+    });
+  });
+
+  it("decodes URL-encoded cookie names/values and safely handles malformed percent-encoding", () => {
+    expect(
+      parseThemeCookies("my%20mode=dark; my%20theme=catppuccin%20mocha", {
+        modeStorageKey: "my mode",
+        themeStorageKey: "my theme",
+      }),
+    ).toEqual({
+      mode: "dark",
+      resolvedMode: "dark",
+      theme: "catppuccin mocha",
+    });
+
+    // Malformed percent-encoding should never throw on untrusted SSR headers
+    expect(
+      parseThemeCookies("color-mode=%E0%A4%A; theme=%E0%A4%A", {
+        defaultMode: "light",
+        defaultTheme: "default",
+      }),
+    ).toEqual({
+      mode: "light",
+      resolvedMode: "light",
+      theme: "default",
+    });
+  });
+
+  it("handles values containing '=' and ignores unrelated or malformed pairs", () => {
+    expect(parseThemeCookies("flag; token=a=b=c; color-mode=dark; theme=a=b")).toEqual({
+      mode: "dark",
+      resolvedMode: "dark",
+      theme: "a=b",
+    });
   });
 });
