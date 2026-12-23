@@ -705,9 +705,10 @@ pre code {
 }
 
 @media (max-width: 720px) {
+  /* `minmax(0, …)` lets long code lines scroll in their box instead of widening the page. */
   .grid,
   .native-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .palette-grid {
@@ -716,5 +717,30 @@ pre code {
 
   .segmented {
     width: 100%;
+  }
+}
+
+/* Fingers need bigger targets than a mouse. */
+@media (max-width: 720px), (pointer: coarse) {
+  .install-pill,
+  .icon-link,
+  .seg-btn,
+  .chip,
+  .ghost-btn,
+  .tab {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* iOS zooms the page when a focused field's text is smaller than 16px. */
+  .field input[type="text"],
+  .field input[type="date"],
+  .field select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .field-inline {
+    min-height: 44px;
   }
 }
