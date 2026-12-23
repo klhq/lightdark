@@ -208,12 +208,14 @@ Creates a framework-agnostic theme and color-mode store.
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `defaultMode` | `"light" \| "dark" \| "system"` | `"system"` | Initial mode when nothing is stored. |
+| `forcedMode` | `"light" \| "dark"` | `undefined` | Force a specific color mode for this page/tree without modifying storage. |
 | `enableSystem` | `boolean` | `true` | Listen to OS `prefers-color-scheme` when `mode === "system"`. |
 | `enableColorScheme` | `boolean` | `true` | Sync `element.style.colorScheme` (`"light dark"` when `mode === "system"` and `enableSystem` is `true`, otherwise `resolvedMode`). |
 | `modeAttribute` | `string \| string[]` | `"class"` | Attribute(s) for `resolvedMode` (`"class"` uses `classList`). |
 | `modeValue` | `Partial<Record<ResolvedMode, string>>` | `undefined` | Map `"light"` / `"dark"` to custom class or attribute values. |
 | `themes` | `readonly T[]` | `[]` | Available palette names. Leave empty for single-axis dark mode. |
 | `defaultTheme` | `T` | `themes[0] ?? ""` | Default palette when nothing is stored. |
+| `forcedTheme` | `T` | `undefined` | Force a specific palette/theme for this page/tree without modifying storage. |
 | `themeAttribute` | `string \| string[]` | `"data-theme"` | Attribute(s) for the active palette. |
 | `themeValue` | `Record<string, string>` | `undefined` | Map palette names to custom class or attribute values. |
 | `storage` | `ThemeStorage` | `createLocalStorageAdapter()` | Storage adapter (`localStorage`, `cookie`, or custom). |
@@ -273,7 +275,7 @@ Parses an HTTP `Cookie` header string on the server and returns `{ mode, resolve
 ### React (`@klhapp/theme/react`)
 
 - `<ThemeProvider {...options}>{children}</ThemeProvider>` - Accepts all `ThemeManagerOptions` except `autoApply`.
-- `useTheme<T>()` - Returns `{ mode, resolvedMode, systemMode, setMode, theme, themes, setTheme }`. Throws if called outside `ThemeProvider`.
+- `useTheme<T>()` - Returns `{ mode, resolvedMode, systemMode, forcedMode, setMode, theme, themes, forcedTheme, setTheme }`. Throws if called outside `ThemeProvider`.
 - `useSystemMode()` - Standalone hook returning `"light" | "dark" | undefined` (`undefined` during SSR).
 - `<ThemeScript nonce? {...options} />` - Renders `<script dangerouslySetInnerHTML={{ __html: getThemeScript(options) }} />`.
 

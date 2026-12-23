@@ -9,12 +9,16 @@ export interface UseThemeReturn<T extends string = string> {
   resolvedMode: ResolvedMode;
   /** Current OS color scheme preference ('light' | 'dark' | undefined on server). */
   systemMode: ResolvedMode | undefined;
+  /** Forced color mode for the current page/tree, if set. */
+  forcedMode: ResolvedMode | undefined;
   /** Set a new color mode. Accepts a value or an updater function. */
   setMode: (mode: ColorMode | ((prev: ColorMode) => ColorMode)) => void;
   /** User's selected palette/theme name (or '' if unused). */
   theme: T;
   /** Available palette/theme names. */
   themes: readonly T[];
+  /** Forced palette/theme for the current page/tree, if set. */
+  forcedTheme: T | undefined;
   /** Set a new palette/theme. Accepts a value or an updater function. */
   setTheme: (theme: T | ((prev: T) => T)) => void;
 }
@@ -32,9 +36,11 @@ export function useTheme<T extends string = string>(): UseThemeReturn<T> {
     mode: context.mode,
     resolvedMode: context.resolvedMode,
     systemMode: context.systemMode,
+    forcedMode: context.forcedMode,
     setMode: context.setMode,
     theme: context.theme as T,
     themes: context.themes as readonly T[],
+    forcedTheme: context.forcedTheme as T | undefined,
     setTheme: context.setTheme as (theme: T | ((prev: T) => T)) => void,
   };
 }

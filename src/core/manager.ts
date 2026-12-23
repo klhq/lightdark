@@ -28,10 +28,7 @@ function resolveMode(
   defaultMode: ColorMode,
 ): ResolvedMode {
   if (mode === SYSTEM_MODE) {
-    if (enableSystem) {
-      return systemMode ?? (defaultMode === "dark" ? "dark" : "light");
-    }
-    return defaultMode === "dark" ? "dark" : "light";
+    return (enableSystem && systemMode) || (defaultMode === "dark" ? "dark" : "light");
   }
   return mode;
 }
@@ -49,12 +46,14 @@ export function createThemeManager<T extends string = string>(
 ): ThemeManager<T> {
   const {
     defaultMode = DEFAULT_MODE,
+    forcedMode,
     enableSystem = true,
     enableColorScheme = true,
     modeAttribute = DEFAULT_MODE_ATTRIBUTE,
     modeValue,
     themes = [] as readonly T[],
     defaultTheme = (themes[0] ?? "") as T,
+    forcedTheme,
     themeAttribute = DEFAULT_THEME_ATTRIBUTE,
     themeValue,
     storage = createLocalStorageAdapter(),
@@ -73,27 +72,31 @@ export function createThemeManager<T extends string = string>(
 
   const serverSnapshot: ThemeState<T> = {
     mode: defaultMode,
-    resolvedMode: resolveMode(defaultMode, enableSystem, undefined, defaultMode),
+    resolvedMode: forcedMode ?? resolveMode(defaultMode, enableSystem, undefined, defaultMode),
     systemMode: undefined,
-    theme: defaultTheme,
+    forcedMode,
+    theme: forcedTheme ?? defaultTheme,
     themes,
+    forcedTheme,
   };
 
   function computeState(): ThemeState<T> {
     const storedMode = storage.get(modeStorageKey);
     const mode: ColorMode = isColorMode(storedMode) ? storedMode : defaultMode;
     const systemMode = enableSystem ? getSystemMode() : undefined;
-    const resolvedMode = resolveMode(mode, enableSystem, systemMode, defaultMode);
+    const resolvedMode = forcedMode ?? resolveMode(mode, enableSystem, systemMode, defaultMode);
 
     const storedTheme = storage.get(themeStorageKey);
-    const theme = (storedTheme ?? defaultTheme) as T;
+    const theme = (forcedTheme ?? storedTheme ?? defaultTheme) as T;
 
     return {
       mode,
       resolvedMode,
       systemMode,
+      forcedMode,
       theme,
       themes,
+      forcedTheme,
     };
   }
 
@@ -122,7 +125,9 @@ export function createThemeManager<T extends string = string>(
       modeValue,
       enableColorScheme,
       colorScheme:
-        snapshot.mode === SYSTEM_MODE && enableSystem ? "light dark" : snapshot.resolvedMode,
+        !forcedMode && snapshot.mode === SYSTEM_MODE && enableSystem
+          ? "light dark"
+          : snapshot.resolvedMode,
     });
 
     applyTheme(snapshot.theme, {

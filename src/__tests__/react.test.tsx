@@ -25,6 +25,18 @@ function Consumer() {
   );
 }
 
+function ForcedConsumer() {
+  const { resolvedMode, forcedMode, theme, forcedTheme } = useTheme<"default" | "rose">();
+  return (
+    <div>
+      <span data-testid="resolved">{resolvedMode}</span>
+      <span data-testid="forced-mode">{forcedMode ?? ""}</span>
+      <span data-testid="theme">{theme}</span>
+      <span data-testid="forced-theme">{forcedTheme ?? ""}</span>
+    </div>
+  );
+}
+
 describe("@klhapp/theme/react", () => {
   let media: ReturnType<typeof createMockMatchMedia>;
 
@@ -111,6 +123,22 @@ describe("@klhapp/theme/react", () => {
     expect(screen.getByTestId("mode").textContent).toBe("dark");
     expect(screen.getByTestId("resolved").textContent).toBe("dark");
     expect(document.documentElement.style.colorScheme).toBe("dark");
+  });
+
+  it("exposes forcedMode and forcedTheme from useTheme and locks DOM", () => {
+    render(
+      <ThemeProvider themes={["default", "rose"] as const} forcedMode="dark" forcedTheme="rose">
+        <ForcedConsumer />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId("resolved").textContent).toBe("dark");
+    expect(screen.getByTestId("forced-mode").textContent).toBe("dark");
+    expect(screen.getByTestId("theme").textContent).toBe("rose");
+    expect(screen.getByTestId("forced-theme").textContent).toBe("rose");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("rose");
   });
 
   it("ThemeScript renders inline script with optional nonce", () => {

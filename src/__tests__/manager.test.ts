@@ -25,8 +25,10 @@ describe("createThemeManager (vanilla core)", () => {
       mode: "system",
       resolvedMode: "dark",
       systemMode: "dark",
+      forcedMode: undefined,
       theme: "",
       themes: [],
+      forcedTheme: undefined,
     });
 
     expect(document.documentElement.classList.contains("dark")).toBe(true);
@@ -155,6 +157,42 @@ describe("createThemeManager (vanilla core)", () => {
 
     unsub();
     expect(media.listenerCount()).toBe(0);
+    tm.destroy();
+  });
+
+  it("enforces forcedMode and forcedTheme on DOM and snapshot without overwriting storage", () => {
+    store["color-mode"] = "light";
+    store.theme = "default";
+
+    const tm = createThemeManager({
+      themes: ["default", "rose", "ocean"] as const,
+      forcedMode: "dark",
+      forcedTheme: "ocean",
+    });
+
+    expect(tm.getSnapshot()).toEqual({
+      mode: "light",
+      resolvedMode: "dark",
+      systemMode: "light",
+      forcedMode: "dark",
+      theme: "ocean",
+      themes: ["default", "rose", "ocean"],
+      forcedTheme: "ocean",
+    });
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("ocean");
+    // Storage stays untouched
+    expect(store["color-mode"]).toBe("light");
+    expect(store.theme).toBe("default");
+
+    // Switching mode/theme still keeps DOM locked to forced values
+    tm.setMode("system");
+    tm.setTheme("rose");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("ocean");
+
     tm.destroy();
   });
 });

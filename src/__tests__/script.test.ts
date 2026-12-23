@@ -111,4 +111,21 @@ describe("getThemeScript", () => {
     expect(document.documentElement.classList.contains("theme-ocean")).toBe(true);
     expect(document.documentElement.getAttribute("data-theme")).toBe("theme-ocean");
   });
+
+  it("applies forcedMode and forcedTheme ignoring stored values", () => {
+    store["color-mode"] = "light";
+    store.theme = "default";
+
+    const script = getThemeScript({
+      forcedMode: "dark",
+      forcedTheme: "rose",
+    });
+    eval(script);
+
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("rose");
+    expect(store["color-mode"]).toBe("light");
+    expect(store.theme).toBe("default");
+  });
 });

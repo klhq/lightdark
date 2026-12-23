@@ -15,15 +15,21 @@ export interface ThemeState<T extends string = string> {
   resolvedMode: ResolvedMode;
   /** Current OS color scheme preference ('light' | 'dark' | undefined on server). */
   systemMode: ResolvedMode | undefined;
+  /** Forced color mode for the current page/tree, if set. */
+  forcedMode: ResolvedMode | undefined;
   /** User's selected palette/theme (e.g. 'default', 'rose', 'ocean', or '' if unused). */
   theme: T;
   /** Available palette/theme names. */
   themes: readonly T[];
+  /** Forced palette/theme for the current page/tree, if set. */
+  forcedTheme: T | undefined;
 }
 
 export interface ThemeManagerOptions<T extends string = string> {
   /** Default color mode. @default 'system' */
   defaultMode?: ColorMode;
+  /** Force a specific color mode without writing to storage. */
+  forcedMode?: ResolvedMode;
   /** Enable OS prefers-color-scheme detection when mode is 'system'. @default true */
   enableSystem?: boolean;
   /** Set CSS `color-scheme` on target element to resolvedMode. @default true */
@@ -34,6 +40,8 @@ export interface ThemeManagerOptions<T extends string = string> {
   modeValue?: Partial<Record<ResolvedMode, string>>;
   /** Default palette/theme name. Defaults to `themes[0]` when `themes` is non-empty, otherwise `''`. */
   defaultTheme?: T;
+  /** Force a specific palette/theme without writing to storage. */
+  forcedTheme?: T;
   /** List of available palette/theme names. @default [] */
   themes?: readonly T[];
   /** HTML attribute(s) for palette/theme. @default 'data-theme' */

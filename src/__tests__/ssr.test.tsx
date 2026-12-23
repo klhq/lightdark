@@ -73,8 +73,10 @@ describe("SSR safety (Node environment without window/document)", () => {
       mode: "dark",
       resolvedMode: "dark",
       systemMode: undefined,
+      forcedMode: undefined,
       theme: "rose",
       themes: ["default", "rose"],
+      forcedTheme: undefined,
     });
     expect(() => tm.setMode("light")).not.toThrow();
     expect(() => tm.setTheme("default")).not.toThrow();
