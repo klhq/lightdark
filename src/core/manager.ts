@@ -87,7 +87,10 @@ export function createThemeManager<T extends string = string>(
     const resolvedMode = forcedMode ?? resolveMode(mode, enableSystem, systemMode, defaultMode);
 
     const storedTheme = storage.get(themeStorageKey);
-    const theme = (forcedTheme ?? storedTheme ?? defaultTheme) as T;
+    // Ignore a stored palette that is no longer offered, like `parseThemeCookies`.
+    const isKnownTheme =
+      storedTheme !== null && (themes.length === 0 || themes.includes(storedTheme as T));
+    const theme = forcedTheme ?? (isKnownTheme ? (storedTheme as T) : defaultTheme);
 
     return {
       mode,

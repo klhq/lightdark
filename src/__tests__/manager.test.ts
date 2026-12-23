@@ -122,6 +122,24 @@ describe("createThemeManager (vanilla core)", () => {
     tm.destroy();
   });
 
+  it("falls back to defaultTheme when the stored palette is not in themes", () => {
+    store.theme = "removed";
+    const tm = createThemeManager({ themes: ["default", "rose"], defaultTheme: "rose" });
+
+    expect(tm.getSnapshot().theme).toBe("rose");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("rose");
+    expect(store.theme).toBe("removed");
+
+    tm.destroy();
+  });
+
+  it("accepts any stored palette when themes is not provided", () => {
+    store.theme = "anything";
+    const tm = createThemeManager();
+    expect(tm.getSnapshot().theme).toBe("anything");
+    tm.destroy();
+  });
+
   it("ignores OS preference when enableSystem is false", () => {
     media.setDark(true);
     const tm = createThemeManager({
