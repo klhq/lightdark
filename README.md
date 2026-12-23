@@ -16,43 +16,55 @@
   <a href="https://klhq.github.io/theme/"><strong>Try the Live Demo →</strong></a>
 </p>
 
-Framework-agnostic color-scheme (`mode`) and palette (`theme`) manager with first-class React support. Zero runtime dependencies.
+Framework-agnostic color-scheme (`mode`) and palette (`theme`) manager for Vanilla JS, React, Vue, Svelte, Solid, Preact, and Astro. Zero runtime dependencies.
 
 ## Features
 
-- **Framework-agnostic core**: vanilla TypeScript store (`@klhapp/theme`) with zero framework dependencies; works in plain JS, Astro, Vue, Svelte, Solid, or any web app.
-- **First-class React adapter**: `@klhapp/theme/react` built on `useSyncExternalStore` (React 18 & 19, `"use client"` scoped only to the React entrypoint).
+- **Framework-agnostic core**: vanilla TypeScript store (`@klhapp/theme`) with zero runtime dependencies and first-class adapters for React, Vue, Svelte, Solid, Preact, and Astro.
 - **Two orthogonal axes (`mode` + `theme`)**: `mode` (`light` | `dark` | `system`) always resolves to `"light" | "dark"` and drives CSS `color-scheme` / `light-dark()` / `.dark`, while `theme` (`default`, `rose`, `ocean`, ...) switches palettes independently.
 - **Zero overhead for simple dark mode**: omit `themes` and `data-theme` is never touched.
-- **FOUC prevention & SSR**: `getThemeScript` (vanilla), `<ThemeScript />` (React), and `parseThemeCookies` (server) apply mode, `color-scheme`, and theme before first paint.
+- **FOUC prevention & zero-flash SSR**: `getThemeScript` (`@klhapp/theme/ssr`), directive-free `<ThemeScript />` (`@klhapp/theme/react/script`, 0 bytes client JS in RSC), `getAstroThemeScript`, and `parseThemeCookies` apply mode, `color-scheme`, and theme before first paint.
 - **Cross-tab & OS sync**: reacts to `prefers-color-scheme`, `StorageEvent`, and `BroadcastChannel`.
+- **View Transitions & theme-color**: built-in `@klhapp/theme/transition` (`fade` / `circle` reveal) and `@klhapp/theme/meta` (`<meta name="theme-color">` sync).
 - **Pluggable storage**: built-in `localStorage` and `cookie` adapters, or bring your own `ThemeStorage`.
-- **SSR safe & tiny**: guarded DOM/window access and enforced bundle size limits (`< 2.5 kB` brotlied) in CI.
+- **SSR safe & tiny**: guarded DOM/window access and enforced brotli bundle size limits in CI.
+
+## Why `@klhapp/theme`?
+
+| Capability | `@klhapp/theme` | `next-themes` |
+| --- | --- | --- |
+| Frameworks | Vanilla, React, Vue, Svelte, Solid, Preact, Astro | React / Next.js only |
+| Orthogonal `mode` (light/dark) × `theme` (palette) | Built-in | Single flat `theme` axis |
+| Native CSS `color-scheme: light dark` in `system` mode | Built-in (works cleanly with `light-dark()`) | Sets `light` or `dark` |
+| RSC-safe `<ThemeScript />` (0 bytes client JS) | `@klhapp/theme/react/script` | Client component |
+| Server/Edge cookie parsing (`parseThemeCookies`) | `@klhapp/theme/ssr` (zero DOM code) | Not included |
+| View Transitions (`fade` / `circle`) & `<meta name="theme-color">` | Built-in subpaths (`./transition`, `./meta`) | DIY |
 
 ## Install
 
 ```bash
 pnpm add @klhapp/theme
+# or: npm install @klhapp/theme
 ```
 
-All framework peer dependencies (`react`, `react-dom`, `vue`, `solid-js`, `preact`) are **optional** — install only what your app uses.
+All framework peer dependencies (`react`, `react-dom`, `vue`, `solid-js`, `preact`) are **optional**. Install only what your app uses.
 
 ### Entrypoints
 
-| Subpath | Description |
-| --- | --- |
-| `@klhapp/theme` | Framework-agnostic core manager, storage adapters, DOM/system helpers, `getThemeScript`, `parseThemeCookies` |
-| `@klhapp/theme/react` | React 18 & 19 adapter (`ThemeProvider`, `useTheme`, `useSystemMode`, `ThemeScript`, `"use client"`) |
-| `@klhapp/theme/react/script` | Directive-free `<ThemeScript />` for React Server Components (0 bytes client JS) |
-| `@klhapp/theme/vue` | Vue 3 / Nuxt adapter (`createThemePlugin`, `provideTheme`, `useTheme`, `useSystemMode`) |
-| `@klhapp/theme/svelte` | Svelte 4 & 5 readable stores (`createThemeStore`, `systemMode`) |
-| `@klhapp/theme/solid` | SolidJS 1.8+ & 2.x adapter (`ThemeProvider`, `useTheme`, `useSystemMode`) |
-| `@klhapp/theme/preact` | Preact adapter (`ThemeProvider`, `useTheme`, `useSystemMode`, `ThemeScript`) |
-| `@klhapp/theme/astro` | Astro FOUC script with `astro:after-swap` View Transitions support (`getAstroThemeScript`) |
-| `@klhapp/theme/ssr` | Pure server/edge entrypoint (`parseThemeCookies`, `getThemeScript`, zero DOM code) |
-| `@klhapp/theme/meta` | `<meta name="theme-color">` sync helper (`applyThemeColor`, `syncThemeColor`) |
-| `@klhapp/theme/transition` | View Transitions API helper (`withThemeTransition` with `fade` and `circle` reveal) |
-| `@klhapp/theme/tailwind` | Tailwind CSS v4 `@custom-variant dark` rule (`@import "@klhapp/theme/tailwind";`) |
+| Subpath | Size Limit (brotli) | Description |
+| --- | --- | --- |
+| `@klhapp/theme` | `< 2.5 kB` | Framework-agnostic core manager, storage adapters, DOM/system helpers, `getThemeScript`, `parseThemeCookies` |
+| `@klhapp/theme/react` | `< 2.5 kB` | React 18 & 19 adapter (`ThemeProvider`, `useTheme`, `useSystemMode`, `ThemeScript`, `"use client"`) |
+| `@klhapp/theme/react/script` | `< 1 kB` | Directive-free `<ThemeScript />` for React Server Components (0 bytes client JS) |
+| `@klhapp/theme/vue` | `< 2.5 kB` | Vue 3 / Nuxt adapter (`createThemePlugin`, `provideTheme`, `useTheme`, `useSystemMode`) |
+| `@klhapp/theme/svelte` | `< 2.5 kB` | Svelte 4 & 5 readable stores (`createThemeStore`, `systemMode`) |
+| `@klhapp/theme/solid` | `< 2.5 kB` | SolidJS 1.8+ & 2.x adapter (`ThemeProvider`, `useTheme`, `useSystemMode`) |
+| `@klhapp/theme/preact` | `< 2.5 kB` | Preact adapter (`ThemeProvider`, `useTheme`, `useSystemMode`, `ThemeScript`) |
+| `@klhapp/theme/astro` | `< 1.3 kB` | Astro FOUC script with `astro:after-swap` View Transitions support (`getAstroThemeScript`) |
+| `@klhapp/theme/ssr` | `< 1.2 kB` | Pure server/edge entrypoint (`parseThemeCookies`, `getThemeScript`, zero DOM code) |
+| `@klhapp/theme/meta` | `< 500 B` | `<meta name="theme-color">` sync helper (`applyThemeColor`, `syncThemeColor`) |
+| `@klhapp/theme/transition` | `< 600 B` | View Transitions API helper (`withThemeTransition` with `fade` and `circle` reveal) |
+| `@klhapp/theme/tailwind` | CSS only | Tailwind CSS v4 `@custom-variant dark` rule (`@import "@klhapp/theme/tailwind";`) |
 
 ## Quick Start
 
@@ -116,6 +128,7 @@ Because `@klhapp/theme` sets `style="color-scheme: light | dark"` and `.light` /
 @import "@klhapp/theme/tailwind";
 
 :root {
+  color-scheme: light dark;
   --surface: light-dark(#ffffff, #0b0f19);
   --foreground: light-dark(#111827, #f9fafb);
   --accent: light-dark(#2563eb, #60a5fa);
@@ -131,7 +144,9 @@ Because `@klhapp/theme` sets `style="color-scheme: light | dark"` and `.light` /
 }
 ```
 
-> Tip: If you only want `.dark` added in dark mode (and no `.light` class in light mode), pass `modeValue={{ light: "", dark: "dark" }}` to both `ThemeProvider` / `createThemeManager` and `ThemeScript` / `getThemeScript`.
+> **Tip**: If you only want `.dark` added in dark mode (and no `.light` class in light mode), pass `modeValue={{ light: "", dark: "dark" }}` to both `ThemeProvider` / `createThemeManager` and `ThemeScript` / `getThemeScript`.
+
+> **Vite 8 / LightningCSS note**: Vite 8's default `build.cssTarget` downgrades `light-dark()` to `var(--lightningcss-light, ...) var(--lightningcss-dark, ...)`, which breaks dynamic `document.documentElement.style.colorScheme` switching. Set `build.cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"]` in `vite.config.ts` to preserve native `light-dark()`.
 
 ## Preventing FOUC & SSR
 
@@ -177,7 +192,8 @@ Pair `createCookieStorageAdapter` on the client with `parseThemeCookies` on the 
 
 ```tsx
 import { createCookieStorageAdapter, parseThemeCookies } from "@klhapp/theme";
-import { ThemeProvider, ThemeScript } from "@klhapp/theme/react";
+import { ThemeProvider } from "@klhapp/theme/react";
+import { ThemeScript } from "@klhapp/theme/react/script";
 
 const THEMES = ["default", "rose", "ocean"] as const;
 
@@ -251,7 +267,7 @@ Creates a framework-agnostic theme and color-mode store.
 
 Returns a `ThemeManager<T>`:
 
-- `getSnapshot(): ThemeState<T>` - Current state (`{ mode, resolvedMode, systemMode, theme, themes }`), referentially stable between unchanged reads.
+- `getSnapshot(): ThemeState<T>` - Current state (`{ mode, resolvedMode, systemMode, forcedMode, theme, themes, forcedTheme }`), referentially stable between unchanged reads.
 - `getServerSnapshot(): ThemeState<T>` - SSR-safe snapshot (`systemMode: undefined`).
 - `subscribe(listener): () => void` - Subscribe to mode, theme, cross-tab, and OS preference changes.
 - `setMode(mode | (prev) => mode)` - Update color mode and persist to storage.
@@ -397,11 +413,11 @@ button.addEventListener("click", (event) => {
 });
 ```
 
-When using `type: "circle"`, disable the browser's default cross-fade so it does not overlap the circular reveal:
+When using `type: "circle"`, disable the browser's default cross-fade so it does not overlap the circular reveal. If your app also uses `type: "fade"`, scope this rule with an attribute (e.g. `:root[data-vt="circle"]`) so `fade` keeps its native cross-fade:
 
 ```css
-::view-transition-old(root),
-::view-transition-new(root) {
+:root[data-vt="circle"]::view-transition-old(root),
+:root[data-vt="circle"]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
