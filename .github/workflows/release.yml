@@ -35,7 +35,7 @@ jobs:
         if: ${{ steps.release.outputs.release_created || startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Install Dependencies
         if: ${{ steps.release.outputs.release_created || startsWith(github.ref, 'refs/tags/v') }}
