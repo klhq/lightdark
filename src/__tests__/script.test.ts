@@ -34,7 +34,7 @@ describe("getThemeScript", () => {
     eval(script);
 
     expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("light dark");
     expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
   });
 

@@ -1,5 +1,6 @@
 export type ColorMode = "light" | "dark" | "system";
 export type ResolvedMode = "light" | "dark";
+export type ColorScheme = "light" | "dark" | "light dark";
 
 export interface ThemeStorage {
   get(key: string): string | null;

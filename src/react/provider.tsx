@@ -74,13 +74,15 @@ export function ThemeProvider<T extends string = string>({
   const hasMounted = useRef(false);
 
   useEffect(() => {
-    // Re-apply whenever resolvedMode or theme changes
+    // Re-apply whenever mode, resolvedMode, or theme changes
+    // (mode changes e.g. system -> dark can change color-scheme even when resolvedMode stays dark)
+    void state.mode;
     void state.resolvedMode;
     void state.theme;
     const shouldDisable = hasMounted.current && disableTransitionOnChange;
     hasMounted.current = true;
     manager.apply({ disableTransitions: shouldDisable });
-  }, [manager, state.resolvedMode, state.theme, disableTransitionOnChange]);
+  }, [manager, state.mode, state.resolvedMode, state.theme, disableTransitionOnChange]);
 
   const contextValue = useMemo<ThemeContextValue>(
     () => ({

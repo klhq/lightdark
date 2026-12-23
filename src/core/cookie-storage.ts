@@ -4,7 +4,7 @@ import {
   DEFAULT_THEME_STORAGE_KEY,
   SYSTEM_MODE,
 } from "./constants.js";
-import type { ColorMode, ResolvedMode, ThemeStorage } from "./types.js";
+import type { ColorMode, ColorScheme, ResolvedMode, ThemeStorage } from "./types.js";
 
 export interface CookieStorageOptions {
   /** Cookie path. @default '/' */
@@ -37,6 +37,8 @@ export interface ParsedThemeCookies<T extends string = string> {
   mode: ColorMode;
   /** Resolved color mode ('light' | 'dark') when determinable on the server, or `undefined` when `mode === 'system'`. */
   resolvedMode: ResolvedMode | undefined;
+  /** CSS `color-scheme` value for `<html style={{ colorScheme }}>` ('light' | 'dark' | 'light dark'). */
+  colorScheme: ColorScheme;
   /** Parsed palette/theme name, falling back to `defaultTheme`. */
   theme: T;
 }
@@ -95,6 +97,7 @@ export function parseThemeCookies<T extends string = string>(
     rawMode === "light" || rawMode === "dark" || rawMode === "system" ? rawMode : defaultMode;
 
   const resolvedMode: ResolvedMode | undefined = mode === SYSTEM_MODE ? undefined : mode;
+  const colorScheme: ColorScheme = mode === SYSTEM_MODE ? "light dark" : mode;
 
   const rawTheme = readCookieFromString(header, themeStorageKey);
   let theme: T = defaultTheme;
@@ -104,7 +107,7 @@ export function parseThemeCookies<T extends string = string>(
     }
   }
 
-  return { mode, resolvedMode, theme };
+  return { mode, resolvedMode, colorScheme, theme };
 }
 
 /**

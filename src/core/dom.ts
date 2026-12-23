@@ -1,5 +1,5 @@
 import { COLOR_MODES } from "./constants.js";
-import type { ResolvedMode } from "./types.js";
+import type { ColorScheme, ResolvedMode } from "./types.js";
 
 const disableTransitionStyle = "*, *::before, *::after { transition: none !important; }";
 
@@ -71,6 +71,8 @@ export interface ApplyDomOptions {
   modeAttribute: string | string[];
   modeValue?: Partial<Record<ResolvedMode, string>>;
   enableColorScheme: boolean;
+  /** Explicit CSS color-scheme value to apply (defaults to resolvedMode). */
+  colorScheme?: ColorScheme;
   themeAttribute: string | string[];
   themeValue?: Record<string, string>;
   themes: readonly string[];
@@ -78,7 +80,10 @@ export interface ApplyDomOptions {
 
 export function applyColorMode(
   resolvedMode: ResolvedMode,
-  options: Pick<ApplyDomOptions, "target" | "modeAttribute" | "modeValue" | "enableColorScheme">,
+  options: Pick<
+    ApplyDomOptions,
+    "target" | "modeAttribute" | "modeValue" | "enableColorScheme" | "colorScheme"
+  >,
 ): void {
   if (typeof document === "undefined") return;
   const el = options.target ?? document.documentElement;
@@ -86,7 +91,7 @@ export function applyColorMode(
   applyAxis(el, resolvedMode, options.modeAttribute, options.modeValue, COLOR_MODES);
 
   if (options.enableColorScheme) {
-    el.style.colorScheme = resolvedMode;
+    el.style.colorScheme = options.colorScheme ?? resolvedMode;
   }
 }
 

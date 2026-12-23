@@ -166,7 +166,7 @@ export function RootDocument({
   cookieHeader: string | null;
   children: React.ReactNode;
 }) {
-  const { mode, resolvedMode, theme } = parseThemeCookies(cookieHeader, {
+  const { mode, resolvedMode, colorScheme, theme } = parseThemeCookies(cookieHeader, {
     themes: THEMES,
   });
 
@@ -175,7 +175,7 @@ export function RootDocument({
       lang="en"
       className={resolvedMode}
       data-theme={theme || undefined}
-      style={resolvedMode ? { colorScheme: resolvedMode } : undefined}
+      style={{ colorScheme }}
       suppressHydrationWarning
     >
       <head>
@@ -209,7 +209,7 @@ Creates a framework-agnostic theme and color-mode store.
 | --- | --- | --- | --- |
 | `defaultMode` | `"light" \| "dark" \| "system"` | `"system"` | Initial mode when nothing is stored. |
 | `enableSystem` | `boolean` | `true` | Listen to OS `prefers-color-scheme` when `mode === "system"`. |
-| `enableColorScheme` | `boolean` | `true` | Sync `element.style.colorScheme` to `resolvedMode`. |
+| `enableColorScheme` | `boolean` | `true` | Sync `element.style.colorScheme` (`"light dark"` when `mode === "system"` and `enableSystem` is `true`, otherwise `resolvedMode`). |
 | `modeAttribute` | `string \| string[]` | `"class"` | Attribute(s) for `resolvedMode` (`"class"` uses `classList`). |
 | `modeValue` | `Partial<Record<ResolvedMode, string>>` | `undefined` | Map `"light"` / `"dark"` to custom class or attribute values. |
 | `themes` | `readonly T[]` | `[]` | Available palette names. Leave empty for single-axis dark mode. |
@@ -254,7 +254,7 @@ Built-in `ThemeStorage` adapters.
 
 #### `parseThemeCookies<T>(cookieHeader, options?)`
 
-Parses an HTTP `Cookie` header string on the server and returns `{ mode, resolvedMode, theme }`. `resolvedMode` is `"light" | "dark"` when `mode` is explicit, or `undefined` when `mode === "system"`.
+Parses an HTTP `Cookie` header string on the server and returns `{ mode, resolvedMode, colorScheme, theme }`. `resolvedMode` is `"light" | "dark"` when `mode` is explicit or `undefined` when `mode === "system"`; `colorScheme` is `"light" | "dark" | "light dark"`, ready to pass directly to `<html style={{ colorScheme }}>`.
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |

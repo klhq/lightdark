@@ -61,11 +61,11 @@ describe("@klhapp/theme/react", () => {
     expect(screen.getByTestId("system").textContent).toBe("light");
     expect(screen.getByTestId("theme").textContent).toBe("default");
     expect(screen.getByTestId("themes").textContent).toBe("default,rose,ocean");
-    expect(document.documentElement.style.colorScheme).toBe("light");
+    expect(document.documentElement.style.colorScheme).toBe("light dark");
     expect(document.documentElement.getAttribute("data-theme")).toBe("default");
 
     act(() => {
-      screen.getByText("dark").click();
+      screen.getByRole("button", { name: "dark" }).click();
     });
 
     expect(screen.getByTestId("mode").textContent).toBe("dark");
@@ -90,6 +90,27 @@ describe("@klhapp/theme/react", () => {
       media.setDark(true);
     });
     expect(result.current).toBe("dark");
+  });
+
+  it("updates style.colorScheme when switching between system and explicit dark with dark OS", () => {
+    media.setDark(true);
+    render(
+      <ThemeProvider>
+        <Consumer />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId("mode").textContent).toBe("system");
+    expect(screen.getByTestId("resolved").textContent).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("light dark");
+
+    act(() => {
+      screen.getByRole("button", { name: "dark" }).click();
+    });
+
+    expect(screen.getByTestId("mode").textContent).toBe("dark");
+    expect(screen.getByTestId("resolved").textContent).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
   });
 
   it("ThemeScript renders inline script with optional nonce", () => {

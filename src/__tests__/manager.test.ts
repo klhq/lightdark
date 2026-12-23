@@ -30,7 +30,7 @@ describe("createThemeManager (vanilla core)", () => {
     });
 
     expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("light dark");
     expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
 
     tm.destroy();
@@ -47,7 +47,7 @@ describe("createThemeManager (vanilla core)", () => {
     expect(tm.getSnapshot().resolvedMode).toBe("dark");
     expect(tm.getSnapshot().systemMode).toBe("dark");
     expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("light dark");
     expect(listener).toHaveBeenCalledTimes(1);
 
     tm.destroy();
@@ -61,7 +61,7 @@ describe("createThemeManager (vanilla core)", () => {
 
     expect(tm.getSnapshot().theme).toBe("default");
     expect(document.documentElement.getAttribute("data-theme")).toBe("default");
-    expect(document.documentElement.style.colorScheme).toBe("light");
+    expect(document.documentElement.style.colorScheme).toBe("light dark");
 
     // Change palette while keeping mode = "system"
     tm.setTheme("rose");
@@ -70,13 +70,13 @@ describe("createThemeManager (vanilla core)", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("rose");
     expect(store.theme).toBe("rose");
 
-    // OS switches to dark → rose stays active, color-scheme becomes dark!
+    // OS switches to dark → rose stays active, .dark class applied, color-scheme stays "light dark"
     media.setDark(true);
     expect(tm.getSnapshot().theme).toBe("rose");
     expect(tm.getSnapshot().resolvedMode).toBe("dark");
     expect(document.documentElement.getAttribute("data-theme")).toBe("rose");
     expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(document.documentElement.style.colorScheme).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("light dark");
 
     // Explicit mode toggle via updater fn
     tm.setMode((prev) => (prev === "light" ? "dark" : "light"));
@@ -130,6 +130,7 @@ describe("createThemeManager (vanilla core)", () => {
     tm.setMode("system");
     expect(tm.getSnapshot().resolvedMode).toBe("light");
     expect(tm.getSnapshot().systemMode).toBeUndefined();
+    expect(document.documentElement.style.colorScheme).toBe("light");
     expect(media.listenerCount()).toBe(0);
 
     tm.destroy();
