@@ -19,6 +19,7 @@ import {
   getThemeScript as getSsrThemeScript,
   parseThemeCookies as parseSsrThemeCookies,
 } from "../ssr/index.js";
+import { withThemeTransition } from "../transition/index.js";
 
 function SsrConsumer() {
   const { mode, resolvedMode, systemMode, theme } = useTheme<"default" | "rose">();
@@ -129,5 +130,11 @@ describe("SSR safety (Node environment without window/document)", () => {
 
     const script = getSsrThemeScript({ storage: "cookie", defaultMode: "system" });
     expect(script).toContain("document.cookie");
+  });
+
+  it("runs withThemeTransition callback directly in Node without document", async () => {
+    const update = vi.fn();
+    await withThemeTransition(update, { type: "circle" });
+    expect(update).toHaveBeenCalledTimes(1);
   });
 });

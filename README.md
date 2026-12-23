@@ -30,7 +30,7 @@ Framework-agnostic color-scheme (`mode`) and palette (`theme`) manager with firs
 pnpm add @klhapp/theme
 ```
 
-All framework peer dependencies (`react`, `react-dom`, `vue`, `solid-js`) are **optional** — install only what your app uses.
+All framework peer dependencies (`react`, `react-dom`, `vue`, `solid-js`, `preact`) are **optional** — install only what your app uses.
 
 ### Entrypoints
 
@@ -42,9 +42,11 @@ All framework peer dependencies (`react`, `react-dom`, `vue`, `solid-js`) are **
 | `@klhapp/theme/vue` | Vue 3 / Nuxt adapter (`createThemePlugin`, `provideTheme`, `useTheme`, `useSystemMode`) |
 | `@klhapp/theme/svelte` | Svelte 4 & 5 readable stores (`createThemeStore`, `systemMode`) |
 | `@klhapp/theme/solid` | SolidJS 1.8+ & 2.x adapter (`ThemeProvider`, `useTheme`, `useSystemMode`) |
+| `@klhapp/theme/preact` | Preact adapter (`ThemeProvider`, `useTheme`, `useSystemMode`, `ThemeScript`) |
 | `@klhapp/theme/astro` | Astro FOUC script with `astro:after-swap` View Transitions support (`getAstroThemeScript`) |
 | `@klhapp/theme/ssr` | Pure server/edge entrypoint (`parseThemeCookies`, `getThemeScript`, zero DOM code) |
 | `@klhapp/theme/meta` | `<meta name="theme-color">` sync helper (`applyThemeColor`, `syncThemeColor`) |
+| `@klhapp/theme/transition` | View Transitions API helper (`withThemeTransition` with `fade` and `circle` reveal) |
 | `@klhapp/theme/tailwind` | Tailwind CSS v4 `@custom-variant dark` rule (`@import "@klhapp/theme/tailwind";`) |
 
 ## Quick Start
@@ -368,6 +370,25 @@ const themeScript = getAstroThemeScript({ storage: "localStorage" });
 ```
 
 Automatically re-applies `mode`, `color-scheme`, and `theme` on `astro:after-swap` during `<ClientRouter />` View Transitions without registering duplicate listeners. Pass `persistOnSwap: false` to disable.
+
+### Preact (`@klhapp/theme/preact`)
+
+Same API as `@klhapp/theme/react` (`ThemeProvider`, `useTheme`, `useSystemMode`, `ThemeScript`), built on `preact` and `preact/hooks` for Preact, Deno Fresh, and Astro Islands.
+
+### View Transitions (`@klhapp/theme/transition`)
+
+Wrap any mode/theme update with `document.startViewTransition`, with automatic fallback for unsupported browsers, SSR, and `prefers-reduced-motion: reduce`:
+
+```ts
+import { withThemeTransition } from "@klhapp/theme/transition";
+
+button.addEventListener("click", (event) => {
+  void withThemeTransition(() => manager.setMode("dark"), {
+    type: "circle", // or "fade" (default)
+    origin: event,
+  });
+});
+```
 
 ### Server / Edge (`@klhapp/theme/ssr`)
 

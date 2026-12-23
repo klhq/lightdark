@@ -98,6 +98,26 @@
         "types": "./dist/solid.d.cts",
         "default": "./dist/solid.cjs"
       }
+    },
+    "./preact": {
+      "import": {
+        "types": "./dist/preact.d.ts",
+        "default": "./dist/preact.js"
+      },
+      "require": {
+        "types": "./dist/preact.d.cts",
+        "default": "./dist/preact.cjs"
+      }
+    },
+    "./transition": {
+      "import": {
+        "types": "./dist/transition.d.ts",
+        "default": "./dist/transition.js"
+      },
+      "require": {
+        "types": "./dist/transition.d.cts",
+        "default": "./dist/transition.cjs"
+      }
     }
   },
   "sideEffects": false,
@@ -163,15 +183,29 @@
       "name": "solid adapter",
       "path": "dist/solid.js",
       "limit": "2.5 kB"
+    },
+    {
+      "name": "preact adapter",
+      "path": "dist/preact.js",
+      "limit": "2.5 kB"
+    },
+    {
+      "name": "transition",
+      "path": "dist/transition.js",
+      "limit": "600 B"
     }
   ],
   "peerDependencies": {
+    "preact": ">=10",
     "react": ">=18",
     "react-dom": ">=18",
-    "vue": ">=3.3",
-    "solid-js": ">=1.8"
+    "solid-js": ">=1.8",
+    "vue": ">=3.3"
   },
   "peerDependenciesMeta": {
+    "preact": {
+      "optional": true
+    },
     "react": {
       "optional": true
     },
@@ -193,6 +227,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
+    "preact": "^11.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "size-limit": "^14.3.0",

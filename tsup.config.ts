@@ -11,6 +11,8 @@ export default defineConfig({
     svelte: "src/svelte/index.ts",
     vue: "src/vue/index.ts",
     solid: "src/solid/index.ts",
+    preact: "src/preact/index.ts",
+    transition: "src/transition/index.ts",
   },
   format: ["esm", "cjs"],
   dts: true,
@@ -19,5 +21,5 @@ export default defineConfig({
   clean: true,
   treeshake: true,
   minify: true,
-  external: ["react", "react-dom", "vue", "solid-js"],
+  external: ["react", "react-dom", "vue", "solid-js", "preact", "preact/hooks"],
 });
