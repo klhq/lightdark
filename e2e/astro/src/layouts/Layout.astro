@@ -1,0 +1,34 @@
+---
+// Mirrors the example in docs/frameworks.md, plus the router.
+import { getAstroThemeScript } from "@klhapp/theme/astro";
+import { ClientRouter } from "astro:transitions";
+const { title } = Astro.props;
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{title}</title>
+    <script is:inline set:html={getAstroThemeScript()} />
+    <ClientRouter />
+    <style is:global>
+      :root { color-scheme: light dark; }
+      body { background: light-dark(#ffffff, #0b0f19); }
+    </style>
+  </head>
+  <body>
+    <h1>{title}</h1>
+    <button type="button" data-theme-toggle>Toggle</button>
+    <slot />
+
+    <script>
+      import { createThemeManager } from "@klhapp/theme";
+
+      const manager = createThemeManager();
+
+      document.addEventListener("click", (event) => {
+        if (!(event.target as Element).closest("[data-theme-toggle]")) return;
+        manager.setMode(manager.getSnapshot().resolvedMode === "dark" ? "light" : "dark");
+      });
+    </script>
+  </body>
+</html>

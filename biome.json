@@ -1,7 +1,17 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "files": {
-    "includes": ["src/**/*.ts", "src/**/*.tsx", "vitest.config.ts", "tsup.config.ts"]
+    "includes": [
+      "src/**/*.ts",
+      "src/**/*.tsx",
+      "vitest.config.ts",
+      "tsup.config.ts",
+      "scripts/check-load.cjs",
+      "e2e/*.mjs",
+      "e2e/*.ts",
+      "e2e/apps/*.js",
+      "e2e/tests/*.ts"
+    ]
   },
   "assist": {
     "actions": {
