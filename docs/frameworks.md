@@ -82,7 +82,7 @@ Options are read once, so pass plain values, not refs.
 
 ## Svelte
 
-The store follows Svelte's store contract, so it works in Svelte 4 and 5. Create it once in a module:
+Supports Svelte 5. The store follows Svelte's store contract, so `$theme` works in components. Create it once in a module:
 
 ```ts
 // theme.ts
@@ -101,7 +101,7 @@ export const theme = createThemeStore({ themes: ["default", "rose"] as const });
 </button>
 ```
 
-In Svelte 4, write `on:click` instead of `onclick`. In Svelte 5 code outside components, such as `.svelte.ts` files, `$theme` is not available: use [`fromStore(theme).current`](https://svelte.dev/docs/svelte/svelte-store#fromStore).
+In code outside components, such as `.svelte.ts` files, `$theme` is not available: use [`fromStore(theme).current`](https://svelte.dev/docs/svelte/svelte-store#fromStore).
 
 `systemMode` is a separate store with the device setting.
 

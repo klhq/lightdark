@@ -23,7 +23,7 @@ export interface ThemeStore<T extends string = string>
 
 /**
  * Creates a Svelte-compatible readable store (`$theme`) backed by `createThemeManager`.
- * Works with both Svelte 4 and Svelte 5 with zero framework runtime dependency.
+ * Supports Svelte 5, with no runtime dependency on it.
  */
 export function createThemeStore<T extends string = string>(
   options?: ThemeManagerOptions<T>,
