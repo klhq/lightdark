@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0](https://github.com/klhq/theme/compare/v2.1.0...v2.2.0) (2026-12-23)
+
+
+### Features
+
+* add ./meta theme-color helper and ./tailwind v4 CSS subpaths ([#25](https://github.com/klhq/theme/issues/25)) ([29eb1b0](https://github.com/klhq/theme/commit/29eb1b00b3a52f3e051138e1b533e554e687ae41))
+* add ./ssr, ./astro, ./svelte, ./vue, ./solid, ./preact, and ./transition subpaths ([#26](https://github.com/klhq/theme/issues/26)) ([b271e23](https://github.com/klhq/theme/commit/b271e23dd93f34a71bcba358104cc5dfa354792c))
+* **react:** add directive-free ./react/script subpath for RSC ([#23](https://github.com/klhq/theme/issues/23)) ([cdce1df](https://github.com/klhq/theme/commit/cdce1df3140d32aa051656f52d8313d017dc9cc5))
+
 ## [2.1.0](https://github.com/klhq/theme/compare/v2.0.1...v2.1.0) (2026-12-23)
 
 
