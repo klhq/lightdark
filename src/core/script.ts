@@ -19,7 +19,9 @@ export interface ThemeScriptOptions {
   defaultMode?: ColorMode;
   /** Force a specific color mode without reading storage. */
   forcedMode?: ResolvedMode;
-  /** Default palette/theme. @default '' */
+  /** Available palette/theme names. When non-empty, unknown stored values fall back to `defaultTheme`. @default [] */
+  themes?: readonly string[];
+  /** Default palette/theme. Defaults to `themes[0]` when `themes` is non-empty, otherwise `''`. */
   defaultTheme?: string;
   /** Force a specific palette/theme without reading storage. */
   forcedTheme?: string;
@@ -51,7 +53,8 @@ export function getThemeScript(options?: ThemeScriptOptions): string {
     themeStorageKey = DEFAULT_THEME_STORAGE_KEY,
     defaultMode = DEFAULT_MODE,
     forcedMode,
-    defaultTheme = "",
+    themes = [],
+    defaultTheme = themes[0] ?? "",
     forcedTheme,
     modeAttribute = DEFAULT_MODE_ATTRIBUTE,
     modeValue,
@@ -66,13 +69,25 @@ export function getThemeScript(options?: ThemeScriptOptions): string {
   const mv = modeValue ? safeJsonStringify(modeValue) : "0";
   const tv = themeValue ? safeJsonStringify(themeValue) : "0";
 
+  // Matches raw and URL-encoded cookie names, like `parseThemeCookies`.
   const reader =
     storage === "cookie"
-      ? `var r=function(k){var m=document.cookie.match(new RegExp('(?:^|; )'+k.replace(/[.*+?^\${}()|[\\]\\\\]/g,'\\\\$&')+'=([^;]*)'));return m?decodeURIComponent(m[1]):null;};`
+      ? `var r=function(k){var v=null;document.cookie.split('; ').forEach(function(c){var i=c.indexOf('='),n=c.slice(0,i);if(v===null&&(n===k||n===encodeURIComponent(k)))v=decodeURIComponent(c.slice(i+1));});return v;};`
       : `var r=function(k){return localStorage.getItem(k);};`;
 
-  const modeExpr = forcedMode ? safeJsonStringify(forcedMode) : "r(mk)";
-  const themeExpr = forcedTheme ? safeJsonStringify(forcedTheme) : "r(tk)||dt";
+  // g: map a name to its attribute value.
+  // p: write one axis, removing the axis's other known classes first (mirrors `applyAxis`).
+  const helpers = `var g=function(o,k){return o&&{}.hasOwnProperty.call(o,k)?o[k]:k;};var p=function(l,o,x,ks){var v=g(o,x);l.forEach(function(a){if(a==='class'){ks.forEach(function(k){k=g(o,k);if(k)d.classList.remove(k);});if(v)d.classList.add(v);}else if(v)d.setAttribute(a,v);else d.removeAttribute(a);});};`;
 
-  return `(function(){try{var d=document.documentElement;${reader}var mk=${safeJsonStringify(modeStorageKey)};var tk=${safeJsonStringify(themeStorageKey)};var dm=${safeJsonStringify(defaultMode)};var dt=${safeJsonStringify(defaultTheme)};var ma=${safeJsonStringify(modeAttrs)};var ta=${safeJsonStringify(themeAttrs)};var mv=${mv};var tv=${tv};var es=${enableSystem};var ecs=${enableColorScheme};var m=${modeExpr};if(m!=='light'&&m!=='dark'&&m!=='system'){m=dm;}var cs=m==='system'&&es?'light dark':0;if(m==='system'){m=es&&window.matchMedia(${JSON.stringify(MEDIA_QUERY)}).matches?'dark':(es?'light':(dm==='dark'?'dark':'light'));}var mVal=mv&&Object.prototype.hasOwnProperty.call(mv,m)?mv[m]:m;ma.forEach(function(a){if(a==='class'){if(mVal)d.classList.add(mVal);}else if(mVal){d.setAttribute(a,mVal);}});if(ecs){d.style.colorScheme=cs||m;}var t=${themeExpr};if(t){var tVal=tv&&Object.prototype.hasOwnProperty.call(tv,t)?tv[t]:t;ta.forEach(function(a){if(a==='class'){if(tVal)d.classList.add(tVal);}else if(tVal){d.setAttribute(a,tVal);}});}}catch(e){}})()`;
+  const modeExpr = forcedMode
+    ? safeJsonStringify(forcedMode)
+    : `r(${safeJsonStringify(modeStorageKey)})`;
+  const themeExpr = forcedTheme
+    ? safeJsonStringify(forcedTheme)
+    : `r(${safeJsonStringify(themeStorageKey)});if(t===null||ts.length&&ts.indexOf(t)<0)t=${safeJsonStringify(defaultTheme)}`;
+  const systemExpr = enableSystem
+    ? `window.matchMedia(${JSON.stringify(MEDIA_QUERY)}).matches?'dark':'light'`
+    : `'${defaultMode === "dark" ? "dark" : "light"}'`;
+
+  return `(function(){try{var d=document.documentElement;${reader}${helpers}var ts=${safeJsonStringify(themes)};var m=${modeExpr};if(m!=='light'&&m!=='dark'&&m!=='system')m=${safeJsonStringify(defaultMode)};var cs=0;if(m==='system'){cs=${enableSystem}&&'light dark';m=${systemExpr};}p(${safeJsonStringify(modeAttrs)},${mv},m,['light','dark']);if(${enableColorScheme}){d.style.colorScheme=cs||m;}var t=${themeExpr};if(t)p(${safeJsonStringify(themeAttrs)},${tv},t,ts);}catch(e){}})()`;
 }

@@ -271,7 +271,7 @@
     "url": "https://github.com/klhq/theme/issues"
   },
   "engines": {
-    "node": ">=24.15.0"
+    "node": ">=20.19.0"
   },
   "packageManager": "pnpm@12.16.1"
 }

@@ -42,7 +42,7 @@ export interface ThemeManagerOptions<T extends string = string> {
   defaultTheme?: T;
   /** Force a specific palette/theme without writing to storage. */
   forcedTheme?: T;
-  /** List of available palette/theme names. @default [] */
+  /** Available palette/theme names. When non-empty, unknown stored values fall back to `defaultTheme`. @default [] */
   themes?: readonly T[];
   /** HTML attribute(s) for palette/theme. @default 'data-theme' */
   themeAttribute?: string | string[];

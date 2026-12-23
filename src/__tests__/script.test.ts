@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createCookieStorageAdapter } from "../core/cookie-storage.js";
 import { getThemeScript } from "../core/script.js";
 import { cleanupDOM, createMockLocalStorage, createMockMatchMedia } from "./helpers.js";
 
@@ -127,5 +128,60 @@ describe("getThemeScript", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("rose");
     expect(store["color-mode"]).toBe("light");
     expect(store.theme).toBe("default");
+  });
+
+  it("replaces an opposite mode class already present in the HTML", () => {
+    store["color-mode"] = "dark";
+    document.documentElement.className = "light no-js";
+    eval(getThemeScript());
+
+    expect(document.documentElement.className).toBe("no-js dark");
+  });
+
+  it("replaces mapped classes and clears attributes mapped to an empty string", () => {
+    store["color-mode"] = "dark";
+    store.theme = "rose";
+    document.documentElement.className = "is-light default";
+    document.documentElement.setAttribute("data-mode", "light");
+
+    const script = getThemeScript({
+      modeAttribute: ["class", "data-mode"],
+      modeValue: { light: "is-light", dark: "" },
+      themeAttribute: "class",
+      themes: ["default", "rose"],
+    });
+    eval(script);
+
+    expect(document.documentElement.className).toBe("rose");
+    expect(document.documentElement.hasAttribute("data-mode")).toBe(false);
+  });
+
+  it("finds cookies whose names the adapter URL-encodes", () => {
+    createCookieStorageAdapter().set("app:mode", "dark");
+    expect(document.cookie).toContain("app%3Amode=dark");
+    eval(getThemeScript({ storage: "cookie", modeStorageKey: "app:mode" }));
+
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+  });
+
+  it("finds cookies written with a raw name", () => {
+    document.cookie = "app:mode=dark;path=/";
+    eval(getThemeScript({ storage: "cookie", modeStorageKey: "app:mode" }));
+
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+  });
+
+  it("falls back to the default palette when the stored one is not in themes", () => {
+    store.theme = "removed";
+    eval(getThemeScript({ themes: ["default", "rose"] }));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("default");
+
+    eval(getThemeScript({ themes: ["default", "rose"], defaultTheme: "rose" }));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("rose");
+  });
+
+  it("applies the first of themes when nothing is stored", () => {
+    eval(getThemeScript({ themes: ["default", "rose"] }));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("default");
   });
 });
