@@ -61,25 +61,25 @@ export async function withThemeTransition(
     return;
   }
 
+  let hasUpdateError = false;
+  let updateError: unknown;
+
   const transition = startViewTransition.call(document, async () => {
-    await update();
+    try {
+      await update();
+    } catch (err) {
+      hasUpdateError = true;
+      updateError = err;
+      throw err;
+    }
   });
 
   if (type === "circle") {
-    const x = origin
-      ? "clientX" in origin
-        ? origin.clientX
-        : origin.x
-      : (window?.innerWidth ?? 0) / 2;
-    const y = origin
-      ? "clientY" in origin
-        ? origin.clientY
-        : origin.y
-      : (window?.innerHeight ?? 0) / 2;
-    const endRadius = Math.hypot(
-      Math.max(x, (window?.innerWidth ?? 0) - x),
-      Math.max(y, (window?.innerHeight ?? 0) - y),
-    );
+    const vw = typeof window !== "undefined" ? window.innerWidth : 0;
+    const vh = typeof window !== "undefined" ? window.innerHeight : 0;
+    const x = origin ? ("clientX" in origin ? origin.clientX : origin.x) : vw / 2;
+    const y = origin ? ("clientY" in origin ? origin.clientY : origin.y) : vh / 2;
+    const endRadius = Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y));
 
     try {
       await transition.ready;
@@ -102,5 +102,9 @@ export async function withThemeTransition(
     await transition.finished;
   } catch {
     // Ignore aborted transitions
+  }
+
+  if (hasUpdateError) {
+    throw updateError;
   }
 }

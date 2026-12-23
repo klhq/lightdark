@@ -359,6 +359,8 @@ function Controls() {
 // Wrap app root with <ThemeProvider themes={["default", "rose"]}>...</ThemeProvider>
 ```
 
+> Note: `ThemeProvider` reads its options once on mount (standard Solid component semantics).
+
 ### Astro (`@klhapp/theme/astro`)
 
 ```astro
@@ -388,6 +390,16 @@ button.addEventListener("click", (event) => {
     origin: event,
   });
 });
+```
+
+When using `type: "circle"`, disable the browser's default cross-fade so it does not overlap the circular reveal:
+
+```css
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
 ```
 
 ### Server / Edge (`@klhapp/theme/ssr`)

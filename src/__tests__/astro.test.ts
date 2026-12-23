@@ -68,7 +68,18 @@ describe("@klhapp/theme/astro", () => {
   });
 
   it("returns plain script without astro:after-swap when persistOnSwap is false", () => {
+    const addSpy = vi.spyOn(document, "addEventListener");
+    store["color-mode"] = "dark";
+
     const script = getAstroThemeScript({ persistOnSwap: false });
     expect(script).not.toContain("astro:after-swap");
+
+    eval(script);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(addSpy).not.toHaveBeenCalled();
+
+    cleanupDOM();
+    document.dispatchEvent(new Event("astro:after-swap"));
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
   });
 });

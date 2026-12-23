@@ -78,6 +78,12 @@ export function createThemePlugin<T extends string = string>(
       app.provide(THEME_INJECTION_KEY, api as unknown as UseThemeReturn<string>);
       if (typeof app.onUnmount === "function") {
         app.onUnmount(destroy);
+      } else {
+        const origUnmount = app.unmount.bind(app);
+        app.unmount = () => {
+          destroy();
+          origUnmount();
+        };
       }
     },
   };
@@ -112,10 +118,10 @@ export function useTheme<T extends string = string>(): UseThemeReturn<T> {
  */
 export function useSystemMode(): Readonly<Ref<ResolvedMode | undefined>> {
   const mode = ref<ResolvedMode | undefined>(getSystemMode());
-  const unsub = subscribeSystemMode(() => {
-    mode.value = getSystemMode();
-  });
   if (getCurrentScope()) {
+    const unsub = subscribeSystemMode(() => {
+      mode.value = getSystemMode();
+    });
     onScopeDispose(unsub);
   }
   return readonly(mode);

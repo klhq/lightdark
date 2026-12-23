@@ -130,4 +130,31 @@ describe("@klhapp/theme/vue", () => {
     scope.stop();
     expect(media.listenerCount()).toBe(0);
   });
+
+  it("cleans up createThemePlugin on unmount even when app.onUnmount is unavailable (Vue 3.3/3.4)", () => {
+    const Root = defineComponent({
+      setup() {
+        return () => h("div");
+      },
+    });
+
+    const app = createApp(Root);
+    Object.defineProperty(app, "onUnmount", {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
+    app.use(createThemePlugin({ themes: ["default", "ocean"] as const }));
+    app.mount(container);
+
+    expect(media.listenerCount()).toBe(1);
+    app.unmount();
+    expect(media.listenerCount()).toBe(0);
+  });
+
+  it("useSystemMode does not leak a listener when called outside an effect scope", () => {
+    const sys = useSystemMode();
+    expect(sys.value).toBe("light");
+    expect(media.listenerCount()).toBe(0);
+  });
 });
