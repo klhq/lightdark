@@ -1,5 +1,4 @@
 import { getThemeScript } from "@klhapp/theme/ssr";
-import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 function injectThemeScript(): Plugin {
@@ -29,8 +28,5 @@ export default defineConfig({
     // --lightningcss-light/--lightningcss-dark (which breaks runtime style.colorScheme).
     cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"],
   },
-  resolve: {
-    dedupe: ["react", "react-dom", "react/jsx-runtime"],
-  },
-  plugins: [react(), injectThemeScript()],
+  plugins: [injectThemeScript()],
 });
