@@ -13,6 +13,7 @@ import {
   parseThemeCookies,
   subscribeSystemMode,
 } from "../index.js";
+import { applyThemeColor } from "../meta/index.js";
 import { ThemeProvider, ThemeScript, useSystemMode, useTheme } from "../react/index.js";
 
 function SsrConsumer() {
@@ -60,6 +61,7 @@ describe("SSR safety (Node environment without window/document)", () => {
     ).not.toThrow();
     const restore = disableTransitions();
     expect(() => restore()).not.toThrow();
+    expect(() => applyThemeColor("#0b0f19")).not.toThrow();
   });
 
   it("creates ThemeManager safely on the server and provides getServerSnapshot()", () => {

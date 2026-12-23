@@ -5,6 +5,7 @@ export default defineConfig({
     index: "src/index.ts",
     react: "src/react/index.ts",
     "react-script": "src/react/script.ts",
+    meta: "src/meta/index.ts",
   },
   format: ["esm", "cjs"],
   dts: true,

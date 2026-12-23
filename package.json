@@ -36,7 +36,19 @@
         "types": "./dist/react-script.d.cts",
         "default": "./dist/react-script.cjs"
       }
-    }
+    },
+    "./meta": {
+      "import": {
+        "types": "./dist/meta.d.ts",
+        "default": "./dist/meta.js"
+      },
+      "require": {
+        "types": "./dist/meta.d.cts",
+        "default": "./dist/meta.cjs"
+      }
+    },
+    "./tailwind": "./dist/tailwind.css",
+    "./tailwind.css": "./dist/tailwind.css"
   },
   "sideEffects": false,
   "files": [
@@ -71,6 +83,11 @@
       "name": "react script (RSC)",
       "path": "dist/react-script.js",
       "limit": "1 kB"
+    },
+    {
+      "name": "meta theme-color",
+      "path": "dist/meta.js",
+      "limit": "500 B"
     }
   ],
   "peerDependencies": {
