@@ -24,5 +24,8 @@ function injectThemeScript(): Plugin {
 
 export default defineConfig({
   base: process.env.BASE_URL ?? "/",
+  resolve: {
+    dedupe: ["react", "react-dom", "react/jsx-runtime"],
+  },
   plugins: [react(), injectThemeScript()],
 });
