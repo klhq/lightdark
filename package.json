@@ -48,7 +48,57 @@
       }
     },
     "./tailwind": "./dist/tailwind.css",
-    "./tailwind.css": "./dist/tailwind.css"
+    "./tailwind.css": "./dist/tailwind.css",
+    "./ssr": {
+      "import": {
+        "types": "./dist/ssr.d.ts",
+        "default": "./dist/ssr.js"
+      },
+      "require": {
+        "types": "./dist/ssr.d.cts",
+        "default": "./dist/ssr.cjs"
+      }
+    },
+    "./astro": {
+      "import": {
+        "types": "./dist/astro.d.ts",
+        "default": "./dist/astro.js"
+      },
+      "require": {
+        "types": "./dist/astro.d.cts",
+        "default": "./dist/astro.cjs"
+      }
+    },
+    "./svelte": {
+      "import": {
+        "types": "./dist/svelte.d.ts",
+        "default": "./dist/svelte.js"
+      },
+      "require": {
+        "types": "./dist/svelte.d.cts",
+        "default": "./dist/svelte.cjs"
+      }
+    },
+    "./vue": {
+      "import": {
+        "types": "./dist/vue.d.ts",
+        "default": "./dist/vue.js"
+      },
+      "require": {
+        "types": "./dist/vue.d.cts",
+        "default": "./dist/vue.cjs"
+      }
+    },
+    "./solid": {
+      "import": {
+        "types": "./dist/solid.d.ts",
+        "default": "./dist/solid.js"
+      },
+      "require": {
+        "types": "./dist/solid.d.cts",
+        "default": "./dist/solid.cjs"
+      }
+    }
   },
   "sideEffects": false,
   "files": [
@@ -88,17 +138,50 @@
       "name": "meta theme-color",
       "path": "dist/meta.js",
       "limit": "500 B"
+    },
+    {
+      "name": "ssr (server/edge)",
+      "path": "dist/ssr.js",
+      "limit": "1.2 kB"
+    },
+    {
+      "name": "astro",
+      "path": "dist/astro.js",
+      "limit": "1.3 kB"
+    },
+    {
+      "name": "svelte adapter",
+      "path": "dist/svelte.js",
+      "limit": "2.5 kB"
+    },
+    {
+      "name": "vue adapter",
+      "path": "dist/vue.js",
+      "limit": "2.5 kB"
+    },
+    {
+      "name": "solid adapter",
+      "path": "dist/solid.js",
+      "limit": "2.5 kB"
     }
   ],
   "peerDependencies": {
     "react": ">=18",
-    "react-dom": ">=18"
+    "react-dom": ">=18",
+    "vue": ">=3.3",
+    "solid-js": ">=1.8"
   },
   "peerDependenciesMeta": {
     "react": {
       "optional": true
     },
     "react-dom": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "solid-js": {
       "optional": true
     }
   },
@@ -113,10 +196,12 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "size-limit": "^14.3.0",
+    "solid-js": "^2.0.6",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48"
   },
   "keywords": [
     "color-scheme",
