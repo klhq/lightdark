@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.1](https://github.com/klhq/theme/compare/v2.3.0...v2.3.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* align the React, Preact, and Solid adapters with framework conventions ([#39](https://github.com/klhq/theme/issues/39)) ([84958a3](https://github.com/klhq/theme/commit/84958a314aa537bfc9a99ca095d5bc79bde0a468))
+* keep tabs in sync with cookie storage, and test in real browsers ([#41](https://github.com/klhq/theme/issues/41)) ([3ab92b8](https://github.com/klhq/theme/commit/3ab92b845e1ca28a77a252d56bbf5b35b0802c51))
+
 ## [2.3.0](https://github.com/klhq/theme/compare/v2.2.0...v2.3.0) (2026-12-23)
 
 
