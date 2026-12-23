@@ -8,7 +8,12 @@
   <a href="https://www.npmjs.com/package/@klhapp/theme"><img src="https://img.shields.io/npm/v/@klhapp/theme?color=blue" alt="npm version" /></a>
   <a href="https://www.npmjs.com/package/@klhapp/theme"><img src="https://img.shields.io/npm/dm/@klhapp/theme" alt="npm downloads" /></a>
   <a href="https://github.com/klhq/theme/actions/workflows/ci.yml"><img src="https://github.com/klhq/theme/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://klhq.github.io/theme/"><img src="https://img.shields.io/badge/demo-live-6366f1" alt="Live Demo" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/npm/l/@klhapp/theme" alt="license" /></a>
+</p>
+
+<p align="center">
+  <a href="https://klhq.github.io/theme/"><strong>Try the Live Demo →</strong></a>
 </p>
 
 Framework-agnostic color-scheme (`mode`) and palette (`theme`) manager with first-class React support. Zero runtime dependencies.
