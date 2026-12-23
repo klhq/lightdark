@@ -132,7 +132,8 @@ const inlineScript = getThemeScript({
 #### React / Next.js App Router
 
 ```tsx
-import { ThemeProvider, ThemeScript } from "@klhapp/theme/react";
+import { ThemeProvider } from "@klhapp/theme/react";
+import { ThemeScript } from "@klhapp/theme/react/script";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -147,6 +148,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   );
 }
 ```
+
+> `@klhapp/theme/react/script` does not include `"use client"`, so `<ThemeScript />` stays a pure Server Component in React Server Components environments (0 bytes of client JS). `ThemeScript` is also re-exported from `@klhapp/theme/react` for convenience.
 
 ### Cookie Storage & Zero-Flash SSR
 
@@ -272,12 +275,12 @@ Parses an HTTP `Cookie` header string on the server and returns `{ mode, resolve
 - `subscribeSystemMode(callback): () => void` - Subscribes to OS color scheme changes.
 - `applyColorMode(resolvedMode, options)` / `applyTheme(theme, options)` / `disableTransitions(nonce?)` - Direct DOM helpers.
 
-### React (`@klhapp/theme/react`)
+### React (`@klhapp/theme/react` & `@klhapp/theme/react/script`)
 
 - `<ThemeProvider {...options}>{children}</ThemeProvider>` - Accepts all `ThemeManagerOptions` except `autoApply`.
 - `useTheme<T>()` - Returns `{ mode, resolvedMode, systemMode, forcedMode, setMode, theme, themes, forcedTheme, setTheme }`. Throws if called outside `ThemeProvider`.
 - `useSystemMode()` - Standalone hook returning `"light" | "dark" | undefined` (`undefined` during SSR).
-- `<ThemeScript nonce? {...options} />` - Renders `<script dangerouslySetInnerHTML={{ __html: getThemeScript(options) }} />`.
+- `<ThemeScript nonce? {...options} />` - Renders `<script dangerouslySetInnerHTML={{ __html: getThemeScript(options) }} />`. Available from `@klhapp/theme/react/script` (directive-free, RSC-safe) and re-exported from `@klhapp/theme/react`.
 
 ## Migrating from `@klh-app/use-theme` (v1) to `@klhapp/theme` (v2)
 
