@@ -9,7 +9,7 @@ export interface CookieStorageOptions {
   sameSite?: "Strict" | "Lax" | "None";
   /** Secure flag — required when sameSite is 'None'. @default false */
   secure?: boolean;
-  /** BroadcastChannel name for cross-tab sync. @default 'lightdark' */
+  /** BroadcastChannel name for cross-tab sync. @default 'klhapp-theme' */
   channelName?: string;
 }
 
@@ -32,7 +32,7 @@ export function createCookieStorageAdapter(options: CookieStorageOptions = {}): 
     maxAge = 31536000,
     sameSite = "Lax",
     secure = false,
-    channelName = "lightdark",
+    channelName = "klhapp-theme",
   } = options;
 
   const listenersByKey = new Map<string, Set<() => void>>();

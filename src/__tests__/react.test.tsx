@@ -25,7 +25,7 @@ function Consumer() {
   );
 }
 
-describe("lightdark/react", () => {
+describe("@klhapp/theme/react", () => {
   let media: ReturnType<typeof createMockMatchMedia>;
 
   beforeEach(() => {
