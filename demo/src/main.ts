@@ -169,13 +169,7 @@ const hero = el("header", "hero", [
       el("div", undefined, [
         el("h1", undefined, ["@klhapp/theme"]),
         el("p", "tagline", [
-          "Dual-axis ",
-          inlineCode("mode"),
-          " × ",
-          inlineCode("theme"),
-          " manager · SSR · ",
-          inlineCode("light-dark()"),
-          " · 12 entrypoints",
+          "Remembers light, dark, or system, plus a color palette. Applied before the first paint.",
         ]),
       ]),
     ]),
@@ -273,7 +267,7 @@ const playgroundCard = el("section", "card card-wide", [
       el("p", "card-desc", [
         "Switch ",
         inlineCode("mode"),
-        " (light / dark) and ",
+        " (light / dark / system) and ",
         inlineCode("theme"),
         " (palette) independently.",
       ]),
