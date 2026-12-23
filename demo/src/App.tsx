@@ -3,6 +3,7 @@ import { useTheme } from "@klhapp/theme/react";
 import { withThemeTransition } from "@klhapp/theme/transition";
 import { type MouseEvent, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
+import { HighlightedCode } from "./highlight.tsx";
 import { FRAMEWORK_SNIPPETS } from "./snippets.ts";
 
 type DemoTheme = "default" | "rose" | "ocean" | "forest";
@@ -284,12 +285,16 @@ function App() {
         <section className="card" aria-labelledby="inspector-heading">
           <h2 id="inspector-heading">Live DOM &amp; Meta Inspector</h2>
           <pre className="dom-preview">
-            <code>{`<html
+            <code>
+              <HighlightedCode
+                code={`<html
   class="${dom.className}"
   data-theme="${dom.dataTheme}"
   style="color-scheme: ${dom.colorScheme}"
 >
-<meta name="theme-color" content="${dom.metaThemeColor}" />`}</code>
+<meta name="theme-color" content="${dom.metaThemeColor}" />`}
+              />
+            </code>
           </pre>
 
           <dl className="state-list">
@@ -414,7 +419,9 @@ function App() {
               <code>{activeSnippet.subpath}</code>
             </div>
             <pre className="code-block">
-              <code>{activeSnippet.code}</code>
+              <code>
+                <HighlightedCode code={activeSnippet.code} />
+              </code>
             </pre>
           </div>
         </section>
