@@ -91,9 +91,7 @@ Because `@klhapp/theme` sets `style="color-scheme: light | dark"` and `.light` /
 
 ```css
 @import "tailwindcss";
-
-/* Bind Tailwind v4 dark: variant to the .dark class */
-@custom-variant dark (&:where(.dark, .dark *));
+@import "@klhapp/theme/tailwind";
 
 :root {
   --surface: light-dark(#ffffff, #0b0f19);
@@ -281,6 +279,30 @@ Parses an HTTP `Cookie` header string on the server and returns `{ mode, resolve
 - `useTheme<T>()` - Returns `{ mode, resolvedMode, systemMode, forcedMode, setMode, theme, themes, forcedTheme, setTheme }`. Throws if called outside `ThemeProvider`.
 - `useSystemMode()` - Standalone hook returning `"light" | "dark" | undefined` (`undefined` during SSR).
 - `<ThemeScript nonce? {...options} />` - Renders `<script dangerouslySetInnerHTML={{ __html: getThemeScript(options) }} />`. Available from `@klhapp/theme/react/script` (directive-free, RSC-safe) and re-exported from `@klhapp/theme/react`.
+
+### Meta Theme Color (`@klhapp/theme/meta`)
+
+Synchronize `<meta name="theme-color">` (mobile browser / PWA status bar) with `mode` and `theme`:
+
+```ts
+import { createThemeManager } from "@klhapp/theme";
+import { syncThemeColor } from "@klhapp/theme/meta";
+
+const manager = createThemeManager();
+
+// Map by resolvedMode:
+const unsub = syncThemeColor(manager, { light: "#ffffff", dark: "#0b0f19" });
+
+// Or resolve dynamically from full dual-axis state:
+// syncThemeColor(manager, ({ resolvedMode, theme }) => ...)
+```
+
+- `applyThemeColor(color)` - Sets or removes `<meta name="theme-color">` (leaves media-qualified `<meta name="theme-color" media="...">` tags untouched; SSR-safe).
+- `syncThemeColor(manager, resolveColor)` - Applies immediately and subscribes to `manager` updates; returns an unsubscribe function.
+
+### Tailwind v4 (`@klhapp/theme/tailwind`)
+
+Import `@import "@klhapp/theme/tailwind";` (or `@klhapp/theme/tailwind.css`) after `@import "tailwindcss";` to bind Tailwind v4's `dark:` variant to `.dark`.
 
 ## Migrating from `@klh-app/use-theme` (v1) to `@klhapp/theme` (v2)
 

@@ -1,0 +1,2 @@
+/* Tailwind CSS v4: bind `dark:` variant to the `.dark` class managed by @klhapp/theme */
+@custom-variant dark (&:where(.dark, .dark *));

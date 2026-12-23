@@ -3,7 +3,7 @@
  * The vanilla core (dist/index.js) stays framework-agnostic and directive-free.
  */
 
-import { readFileSync, writeFileSync } from "fs";
+import { copyFileSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 
 const DIRECTIVE = '"use client";\n';
@@ -20,3 +20,6 @@ for (const file of files) {
     console.log(`⚡ Already has "use client" in ${file}`);
   }
 }
+
+copyFileSync(join(process.cwd(), "src/tailwind.css"), join(process.cwd(), "dist/tailwind.css"));
+console.log("✓ Copied src/tailwind.css to dist/tailwind.css");
