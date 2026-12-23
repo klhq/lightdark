@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/klhq/theme/main/assets/logo.png" width="120" alt="lightdark logo" />
+  <img src="https://raw.githubusercontent.com/klhq/theme/main/assets/logo.png" width="120" alt="@klhapp/theme logo" />
 </p>
 
 <h1 align="center">@klhapp/theme</h1>
@@ -15,14 +15,14 @@ Framework-agnostic color-scheme (`mode`) and palette (`theme`) manager with firs
 
 ## Features
 
-- **Framework-agnostic core** — vanilla TypeScript store (`@klhapp/theme`) with zero framework dependencies; works in plain JS, Astro, Vue, Svelte, Solid, or any web app
-- **First-class React adapter** — `@klhapp/theme/react` built on `useSyncExternalStore` (React 18 & 19, `"use client"` scoped only to the React entrypoint)
-- **Two orthogonal axes (`mode` + `theme`)** — `mode` (`light` | `dark` | `system`) always resolves to `"light" | "dark"` and drives CSS `color-scheme` / `light-dark()` / `.dark`, while `theme` (`default`, `rose`, `ocean`, ...) switches palettes independently
-- **Zero overhead for simple dark mode** — omit `themes` and `data-theme` is never touched
-- **FOUC prevention for localStorage & cookies** — `getThemeScript` (vanilla) and `<ThemeScript />` (React) apply mode, `color-scheme`, and theme before first paint
-- **Cross-tab & OS sync** — reacts to `prefers-color-scheme`, `StorageEvent`, and `BroadcastChannel`
-- **Pluggable storage** — built-in `localStorage` and `cookie` adapters, or bring your own `ThemeStorage`
-- **SSR safe & tiny** — guarded DOM/window access and enforced bundle size limits in CI
+- **Framework-agnostic core**: vanilla TypeScript store (`@klhapp/theme`) with zero framework dependencies; works in plain JS, Astro, Vue, Svelte, Solid, or any web app.
+- **First-class React adapter**: `@klhapp/theme/react` built on `useSyncExternalStore` (React 18 & 19, `"use client"` scoped only to the React entrypoint).
+- **Two orthogonal axes (`mode` + `theme`)**: `mode` (`light` | `dark` | `system`) always resolves to `"light" | "dark"` and drives CSS `color-scheme` / `light-dark()` / `.dark`, while `theme` (`default`, `rose`, `ocean`, ...) switches palettes independently.
+- **Zero overhead for simple dark mode**: omit `themes` and `data-theme` is never touched.
+- **FOUC prevention & SSR**: `getThemeScript` (vanilla), `<ThemeScript />` (React), and `parseThemeCookies` (server) apply mode, `color-scheme`, and theme before first paint.
+- **Cross-tab & OS sync**: reacts to `prefers-color-scheme`, `StorageEvent`, and `BroadcastChannel`.
+- **Pluggable storage**: built-in `localStorage` and `cookie` adapters, or bring your own `ThemeStorage`.
+- **SSR safe & tiny**: guarded DOM/window access and enforced bundle size limits (`< 2.5 kB` brotlied) in CI.
 
 ## Install
 
@@ -30,9 +30,11 @@ Framework-agnostic color-scheme (`mode`) and palette (`theme`) manager with firs
 pnpm add @klhapp/theme
 ```
 
-React (`>= 18`) is an **optional** peer dependency — only needed if you import from `@klhapp/theme/react`.
+React (`>= 18`) is an **optional** peer dependency, only needed when importing from `@klhapp/theme/react`.
 
-## Quick start (Vanilla / Any Framework)
+## Quick Start
+
+### Vanilla / Any Framework
 
 ```ts
 import { createThemeManager } from "@klhapp/theme";
@@ -42,15 +44,15 @@ const manager = createThemeManager({
   themes: ["default", "rose", "ocean"] as const,
 });
 
-manager.setMode("dark");    // <html class="dark" style="color-scheme: dark">
-manager.setTheme("rose");   // <html class="dark" data-theme="rose" style="color-scheme: dark">
+manager.setMode("dark");  // <html class="dark" style="color-scheme: dark">
+manager.setTheme("rose"); // <html class="dark" data-theme="rose" style="color-scheme: dark">
 
 const unsubscribe = manager.subscribe(() => {
   console.log(manager.getSnapshot());
 });
 ```
 
-## Quick start (React)
+### React
 
 ```tsx
 import { ThemeProvider, useTheme } from "@klhapp/theme/react";
@@ -83,9 +85,39 @@ function ThemeControls() {
 }
 ```
 
-## Preventing FOUC
+## Styling with CSS `light-dark()` & Tailwind v4
 
-### Vanilla / Astro / HTML
+Because `@klhapp/theme` sets `style="color-scheme: light | dark"` and `.light` / `.dark` on `<html>` by default, you can combine native CSS `light-dark()`, Tailwind v4 class-based dark mode, and palette overrides cleanly:
+
+```css
+@import "tailwindcss";
+
+/* Bind Tailwind v4 dark: variant to the .dark class */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --surface: light-dark(#ffffff, #0b0f19);
+  --foreground: light-dark(#111827, #f9fafb);
+  --accent: light-dark(#2563eb, #60a5fa);
+}
+
+/* Palette axis: switches independently of light/dark mode */
+[data-theme="rose"] {
+  --accent: light-dark(#e11d48, #fb7185);
+}
+
+[data-theme="ocean"] {
+  --accent: light-dark(#0284c7, #38bdf8);
+}
+```
+
+> Tip: If you only want `.dark` added in dark mode (and no `.light` class in light mode), pass `modeValue={{ light: "", dark: "dark" }}` to both `ThemeProvider` / `createThemeManager` and `ThemeScript` / `getThemeScript`.
+
+## Preventing FOUC & SSR
+
+### Client-side FOUC Script (localStorage or Cookie)
+
+#### Vanilla / Astro / HTML
 
 ```ts
 import { getThemeScript } from "@klhapp/theme";
@@ -97,7 +129,7 @@ const inlineScript = getThemeScript({
 });
 ```
 
-### React / Next.js App Router
+#### React / Next.js App Router
 
 ```tsx
 import { ThemeProvider, ThemeScript } from "@klhapp/theme/react";
@@ -116,26 +148,163 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-## Cookie Storage & SSR
+### Cookie Storage & Zero-Flash SSR
 
-```ts
-import { createCookieStorageAdapter, createThemeManager } from "@klhapp/theme";
+Pair `createCookieStorageAdapter` on the client with `parseThemeCookies` on the server so SSR renders the exact `<html>` attributes on the first byte:
 
-const manager = createThemeManager({
-  storage: createCookieStorageAdapter({ sameSite: "Lax" }),
-});
+```tsx
+import { createCookieStorageAdapter, parseThemeCookies } from "@klhapp/theme";
+import { ThemeProvider, ThemeScript } from "@klhapp/theme/react";
+
+const THEMES = ["default", "rose", "ocean"] as const;
+
+// Server component / route loader (Next.js, TanStack Start, Remix, Astro, etc.)
+export function RootDocument({
+  cookieHeader,
+  children,
+}: {
+  cookieHeader: string | null;
+  children: React.ReactNode;
+}) {
+  const { mode, resolvedMode, theme } = parseThemeCookies(cookieHeader, {
+    themes: THEMES,
+  });
+
+  return (
+    <html
+      lang="en"
+      className={resolvedMode}
+      data-theme={theme || undefined}
+      style={resolvedMode ? { colorScheme: resolvedMode } : undefined}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Still resolves OS preference before paint when mode === "system" */}
+        <ThemeScript storage="cookie" defaultMode={mode} defaultTheme={theme} />
+      </head>
+      <body>
+        <ThemeProvider
+          defaultMode={mode}
+          defaultTheme={theme}
+          themes={THEMES}
+          storage={createCookieStorageAdapter({ sameSite: "Lax" })}
+        >
+          {children}
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
 ```
 
-On the server, use `parseThemeCookies` to read the `Cookie` header and render the initial `<html>` attributes with zero flash:
+## API Reference
 
-```ts
-import { parseThemeCookies } from "@klhapp/theme";
+### Core (`@klhapp/theme`)
 
-const { mode, resolvedMode, theme } = parseThemeCookies(request.headers.get("cookie"), {
-  themes: ["default", "rose", "ocean"] as const,
-});
-// resolvedMode is "light" | "dark" | undefined (undefined when mode === "system")
+#### `createThemeManager<T>(options?)`
+
+Creates a framework-agnostic theme and color-mode store.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultMode` | `"light" \| "dark" \| "system"` | `"system"` | Initial mode when nothing is stored. |
+| `enableSystem` | `boolean` | `true` | Listen to OS `prefers-color-scheme` when `mode === "system"`. |
+| `enableColorScheme` | `boolean` | `true` | Sync `element.style.colorScheme` to `resolvedMode`. |
+| `modeAttribute` | `string \| string[]` | `"class"` | Attribute(s) for `resolvedMode` (`"class"` uses `classList`). |
+| `modeValue` | `Partial<Record<ResolvedMode, string>>` | `undefined` | Map `"light"` / `"dark"` to custom class or attribute values. |
+| `themes` | `readonly T[]` | `[]` | Available palette names. Leave empty for single-axis dark mode. |
+| `defaultTheme` | `T` | `themes[0] ?? ""` | Default palette when nothing is stored. |
+| `themeAttribute` | `string \| string[]` | `"data-theme"` | Attribute(s) for the active palette. |
+| `themeValue` | `Record<string, string>` | `undefined` | Map palette names to custom class or attribute values. |
+| `storage` | `ThemeStorage` | `createLocalStorageAdapter()` | Storage adapter (`localStorage`, `cookie`, or custom). |
+| `modeStorageKey` | `string` | `"color-mode"` | Storage key for color mode. |
+| `themeStorageKey` | `string` | `"theme"` | Storage key for palette/theme. |
+| `disableTransitionOnChange` | `boolean` | `false` | Temporarily suppress CSS transitions during mode/theme switches. |
+| `nonce` | `string` | `undefined` | CSP nonce for the temporary transition-disabling `<style>` tag. |
+| `target` | `HTMLElement` | `document.documentElement` | Target DOM element for attributes and `color-scheme`. |
+| `autoApply` | `boolean` | `true` | Automatically attach listeners and apply to DOM on creation. |
+
+Returns a `ThemeManager<T>`:
+
+- `getSnapshot(): ThemeState<T>` - Current state (`{ mode, resolvedMode, systemMode, theme, themes }`), referentially stable between unchanged reads.
+- `getServerSnapshot(): ThemeState<T>` - SSR-safe snapshot (`systemMode: undefined`).
+- `subscribe(listener): () => void` - Subscribe to mode, theme, cross-tab, and OS preference changes.
+- `setMode(mode | (prev) => mode)` - Update color mode and persist to storage.
+- `setTheme(theme | (prev) => theme)` - Update palette/theme and persist to storage.
+- `apply(options?)` - Manually apply current state to the target element.
+- `destroy()` - Detach all storage and `matchMedia` listeners.
+
+#### `getThemeScript(options?)`
+
+Generates an inline IIFE string for FOUC prevention. Accepts `storage` (`"localStorage" | "cookie"`), `modeStorageKey`, `themeStorageKey`, `defaultMode`, `defaultTheme`, `modeAttribute`, `modeValue`, `themeAttribute`, `themeValue`, `enableSystem`, and `enableColorScheme`. All interpolated values escape `<` to prevent `</script>` breakout.
+
+#### `createLocalStorageAdapter()` / `createCookieStorageAdapter(options?)`
+
+Built-in `ThemeStorage` adapters.
+
+`CookieStorageOptions`:
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `path` | `string` | `"/"` | Cookie path. |
+| `maxAge` | `number` | `31536000` | Max age in seconds (1 year). |
+| `sameSite` | `"Strict" \| "Lax" \| "None"` | `"Lax"` | `SameSite` attribute. |
+| `secure` | `boolean` | `false` | Adds `Secure` flag (required when `sameSite: "None"`). |
+| `channelName` | `string` | `"klhapp-theme"` | `BroadcastChannel` name for cross-tab sync. |
+
+#### `parseThemeCookies<T>(cookieHeader, options?)`
+
+Parses an HTTP `Cookie` header string on the server and returns `{ mode, resolvedMode, theme }`. `resolvedMode` is `"light" | "dark"` when `mode` is explicit, or `undefined` when `mode === "system"`.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modeStorageKey` | `string` | `"color-mode"` | Cookie name for color mode. |
+| `themeStorageKey` | `string` | `"theme"` | Cookie name for palette/theme. |
+| `defaultMode` | `ColorMode` | `"system"` | Fallback mode when cookie is missing or invalid. |
+| `themes` | `readonly T[]` | `[]` | Optional allowlist; unknown cookie values fall back to `defaultTheme`. |
+| `defaultTheme` | `T` | `themes[0] ?? ""` | Fallback palette when cookie is missing or invalid. |
+
+#### Low-level Utilities
+
+- `getSystemMode(): ResolvedMode | undefined` - Reads `prefers-color-scheme: dark` (`undefined` on server).
+- `subscribeSystemMode(callback): () => void` - Subscribes to OS color scheme changes.
+- `applyColorMode(resolvedMode, options)` / `applyTheme(theme, options)` / `disableTransitions(nonce?)` - Direct DOM helpers.
+
+### React (`@klhapp/theme/react`)
+
+- `<ThemeProvider {...options}>{children}</ThemeProvider>` - Accepts all `ThemeManagerOptions` except `autoApply`.
+- `useTheme<T>()` - Returns `{ mode, resolvedMode, systemMode, setMode, theme, themes, setTheme }`. Throws if called outside `ThemeProvider`.
+- `useSystemMode()` - Standalone hook returning `"light" | "dark" | undefined` (`undefined` during SSR).
+- `<ThemeScript nonce? {...options} />` - Renders `<script dangerouslySetInnerHTML={{ __html: getThemeScript(options) }} />`.
+
+## Migrating from `@klh-app/use-theme` (v1) to `@klhapp/theme` (v2)
+
+`@klh-app/use-theme` is deprecated and replaced by `@klhapp/theme`. v2 separates the framework-agnostic core from the React adapter and splits light/dark `mode` from palette `theme`.
+
+1. **Swap the package and import paths**:
+
+```diff
+- pnpm remove @klh-app/use-theme
++ pnpm add @klhapp/theme
 ```
+
+```diff
+- import { ThemeProvider, ThemeScript, useTheme, useSystemTheme, createCookieStorageAdapter } from "@klh-app/use-theme";
++ import { createCookieStorageAdapter } from "@klhapp/theme";
++ import { ThemeProvider, ThemeScript, useTheme, useSystemMode } from "@klhapp/theme/react";
+```
+
+2. **Map renamed props and hook fields**:
+
+| v1 (`@klh-app/use-theme`) | v2 (`@klhapp/theme`) | Notes |
+| --- | --- | --- |
+| `useSystemTheme()` | `useSystemMode()` | Same return type (`"light" \| "dark" \| undefined`). |
+| `theme` / `resolvedTheme` / `setTheme` (for light/dark) | `mode` / `resolvedMode` / `setMode` | `mode` handles `"light" \| "dark" \| "system"`; `theme` is now reserved for optional palettes. |
+| `systemTheme` | `systemMode` | Reflects OS `prefers-color-scheme`. |
+| `defaultTheme` (for light/dark) | `defaultMode` | `defaultTheme` now sets the default palette name. |
+| `storageKey` | `modeStorageKey` / `themeStorageKey` | Defaults to `"color-mode"` and `"theme"`. |
+| `attribute` | `modeAttribute` / `themeAttribute` | Defaults to `"class"` and `"data-theme"`. |
+| `value` | `modeValue` / `themeValue` | Separate value maps per axis. |
 
 ## License
 
