@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0](https://github.com/klhq/theme/compare/v2.0.1...v2.1.0) (2026-12-23)
+
+
+### Features
+
+* add forcedMode and forcedTheme support ([#22](https://github.com/klhq/theme/issues/22)) ([5302f8f](https://github.com/klhq/theme/commit/5302f8f58ddb1f15a0d03c0331ad14f197e5d39d))
+* add parseThemeCookies helper for SSR ([b28179b](https://github.com/klhq/theme/commit/b28179b94f157e5493ec11de9d63a78ebc2eec68))
+* use color-scheme 'light dark' in system mode across SSR, FOUC script, and runtime ([#21](https://github.com/klhq/theme/issues/21)) ([0ebdff5](https://github.com/klhq/theme/commit/0ebdff5861aa908313cedd54e758efb6c0ef01fd))
+
 ## [2.0.1](https://github.com/klhq/theme/compare/v2.0.0...v2.0.1) (2026-12-22)
 
 
