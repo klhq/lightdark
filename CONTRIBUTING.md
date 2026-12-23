@@ -2,6 +2,8 @@
 
 ## Development Setup
 
+Use Node 26, the version CI runs. The published package supports older versions: see `engines` in `package.json`.
+
 ```bash
 git clone https://github.com/klhq/theme.git
 cd theme

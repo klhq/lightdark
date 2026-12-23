@@ -13,9 +13,11 @@ export const FRAMEWORK_SNIPPETS: readonly FrameworkSnippet[] = [
     code: `import { ThemeProvider, useTheme } from "@klhapp/theme/react";
 import { ThemeScript } from "@klhapp/theme/react/script"; // RSC-safe
 
+const THEMES = ["default", "rose", "ocean"]; // outside the component: keep it stable
+
 export function Root({ children }) {
   return (
-    <ThemeProvider defaultMode="system" themes={["default", "rose", "ocean"]}>
+    <ThemeProvider defaultMode="system" themes={THEMES}>
       {children}
     </ThemeProvider>
   );
