@@ -119,7 +119,7 @@ function App() {
     return () => observer.disconnect();
   }, []);
 
-  const runUpdate = (update: () => void, event?: MouseEvent<HTMLButtonElement>) => {
+  const runUpdate = (update: () => void, event: MouseEvent<HTMLButtonElement>) => {
     if (transitionStyle === "off") {
       update();
       return;
@@ -136,7 +136,7 @@ function App() {
       },
       {
         type: transitionStyle,
-        origin: event?.nativeEvent,
+        origin: event.nativeEvent,
         duration: 420,
       },
     ).finally(() => {
@@ -406,16 +406,15 @@ function App() {
             </label>
 
             <label className="field">
-              <span>Select (synced)</span>
-              <select
-                value={mode}
-                onChange={(e) =>
-                  runUpdate(() => setMode(e.target.value as "light" | "dark" | "system"))
-                }
-              >
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-                <option value="system">System</option>
+              <span>Select</span>
+              <select defaultValue="react">
+                <option value="react">React</option>
+                <option value="vue">Vue 3</option>
+                <option value="svelte">Svelte</option>
+                <option value="solid">SolidJS</option>
+                <option value="preact">Preact</option>
+                <option value="astro">Astro</option>
+                <option value="vanilla">Vanilla</option>
               </select>
             </label>
 
