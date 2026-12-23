@@ -117,11 +117,7 @@ for (const { id, hydrates } of FRAMEWORKS) {
       const result = await page.evaluate(async () => {
         const background = () => getComputedStyle(document.body).backgroundColor;
         const update = () => window.theme.setMode("light");
-        const start = document.startViewTransition?.bind(document);
-        if (!start) {
-          await window.withThemeTransition(update);
-          return { ready: "unsupported", captured: "unsupported", after: background() };
-        }
+        const start = document.startViewTransition.bind(document);
         let captured = "";
         let transition!: ViewTransition;
         document.startViewTransition = (callback) => {
@@ -135,10 +131,8 @@ for (const { id, hydrates } of FRAMEWORKS) {
         const ready = await transition.ready.then(() => "ran", String);
         return { ready, captured, after: background() };
       });
-      expect(result.after).toBe(LIGHT);
-      if (result.ready !== "unsupported") {
-        expect(result).toEqual({ ready: "ran", captured: LIGHT, after: LIGHT });
-      }
+      // Every browser under test supports view transitions, so a skipped one is a failure.
+      expect(result).toEqual({ ready: "ran", captured: LIGHT, after: LIGHT });
     });
 
     if (hydrates) {
@@ -178,6 +172,16 @@ test("blocked storage: still works, without remembering", async ({ page }) => {
   await page.goto("/vanilla.html");
   expect((await applied(page))[3]).toBe(DARK);
   await expect(page.getByRole("button")).toHaveText("system dark default");
+});
+
+test("no view transition support: changes without an animation", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.addInitScript(() => {
+    Object.defineProperty(Document.prototype, "startViewTransition", { value: undefined });
+  });
+  await page.goto("/vanilla.html");
+  await page.evaluate(() => window.withThemeTransition(() => window.theme.setMode("dark")));
+  expect((await applied(page))[3]).toBe(DARK);
 });
 
 test("reduced motion: changes without an animation", async ({ page }) => {
