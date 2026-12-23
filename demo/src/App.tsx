@@ -2,6 +2,7 @@ import { applyThemeColor } from "@klhapp/theme/meta";
 import { useTheme } from "@klhapp/theme/react";
 import { withThemeTransition } from "@klhapp/theme/transition";
 import { type MouseEvent, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { FRAMEWORK_SNIPPETS } from "./snippets.ts";
 
 type DemoTheme = "default" | "rose" | "ocean" | "forest";
@@ -102,15 +103,28 @@ function App() {
     return () => observer.disconnect();
   }, []);
 
-  const runUpdate = (update: () => void, event: MouseEvent<HTMLButtonElement>) => {
+  const runUpdate = (update: () => void, event?: MouseEvent<HTMLButtonElement>) => {
     if (transitionStyle === "off") {
       update();
       return;
     }
-    void withThemeTransition(update, {
-      type: transitionStyle,
-      origin: event.nativeEvent,
-      duration: 420,
+    const root = document.documentElement;
+    if (transitionStyle === "circle") {
+      root.dataset.vt = "circle";
+    } else {
+      delete root.dataset.vt;
+    }
+    void withThemeTransition(
+      () => {
+        flushSync(update);
+      },
+      {
+        type: transitionStyle,
+        origin: event?.nativeEvent,
+        duration: 420,
+      },
+    ).finally(() => {
+      delete root.dataset.vt;
     });
   };
 
@@ -321,8 +335,13 @@ function App() {
             </label>
 
             <label className="field">
-              <span>Select</span>
-              <select defaultValue="system">
+              <span>Select (synced with mode)</span>
+              <select
+                value={mode}
+                onChange={(e) =>
+                  runUpdate(() => setMode(e.target.value as "light" | "dark" | "system"))
+                }
+              >
                 <option value="light">Light</option>
                 <option value="dark">Dark</option>
                 <option value="system">System</option>
@@ -331,7 +350,7 @@ function App() {
 
             <label className="field">
               <span>Date picker</span>
-              <input type="date" defaultValue="2026-12-23" />
+              <input type="date" defaultValue="2026-06-01" />
             </label>
 
             <label className="field">
@@ -347,7 +366,7 @@ function App() {
 
             <label className="field-inline">
               <input type="checkbox" defaultChecked />
-              <span>Enable CSS color-scheme</span>
+              <span>Native checkbox</span>
             </label>
 
             <div className="field">
