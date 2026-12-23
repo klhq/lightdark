@@ -14,14 +14,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # One job per system and browser engine, so each installs only what it needs and a
+  # failure names the browser.
   browsers:
-    name: Browsers (${{ matrix.os }})
+    name: ${{ matrix.browser }} (${{ matrix.os }})
+    # A release PR only changes the version and changelog of code already tested on main.
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
+        browser: [chromium, firefox, webkit]
+        include:
+          - { browser: chromium, projects: "--project=chromium --project=android" }
+          - { browser: firefox, projects: "--project=firefox" }
+          - { browser: webkit, projects: "--project=webkit --project=iphone" }
+          # Google Chrome and Microsoft Edge as installed on the runner.
+          - { os: windows-latest, browser: chrome-edge, projects: "--project=chrome --project=edge" }
+    env:
+      BRANDED: ${{ matrix.browser == 'chrome-edge' && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -36,20 +49,20 @@ jobs:
             e2e/pnpm-lock.yaml
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
       - run: pnpm build
       - run: pnpm --dir e2e install --frozen-lockfile
-      - run: pnpm --dir e2e exec playwright install --with-deps chromium firefox webkit
-      - run: pnpm test:e2e
 
-      # Google Chrome and Microsoft Edge as installed on the runner.
-      - if: runner.os == 'Windows'
-        run: pnpm --dir e2e exec playwright test --project=chrome --project=edge
-        env:
-          BRANDED: "1"
+      # Only Linux needs system packages. On Windows, `--with-deps` spends over three
+      # minutes on media codecs that these tests do not use.
+      - if: matrix.browser != 'chrome-edge'
+        run: pnpm --dir e2e exec playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} ${{ matrix.browser }}
+
+      - run: pnpm --dir e2e build
+      - run: pnpm --dir e2e exec playwright test ${{ matrix.projects }}
 
   node:
     name: Node ${{ matrix.node }} (${{ matrix.os }})
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
@@ -72,6 +85,11 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+
+      # The CI workflow runs the unit tests on Linux.
+      - if: runner.os != 'Linux'
+        run: pnpm test
+
       - run: pnpm build
 
       - uses: actions/setup-node@v4
