@@ -83,4 +83,56 @@ describe("@klhapp/theme/solid", () => {
     dispose();
     expect(media.listenerCount()).toBe(0);
   });
+
+  it("uses ThemeContext.Provider when running on Solid 1.x", async () => {
+    vi.resetModules();
+    const LegacyProvider = vi.fn((p: { value: unknown; children: unknown }) => p.children);
+    vi.doMock("solid-js", async (importOriginal) => {
+      const actual = await importOriginal<typeof import("solid-js")>();
+      return {
+        ...actual,
+        createContext: () => ({
+          id: Symbol("solid1-ctx"),
+          defaultValue: null,
+          Provider: LegacyProvider,
+        }),
+        createComponent: (
+          Comp: (p: Record<string, unknown>) => unknown,
+          p: Record<string, unknown>,
+        ) => Comp(p),
+      };
+    });
+
+    try {
+      const { ThemeProvider: Solid1ThemeProvider } = await import("../solid/index.js");
+      let dispose!: () => void;
+      createRoot((d) => {
+        dispose = d;
+        const result = Solid1ThemeProvider({
+          themes: ["default", "rose"] as const,
+          children: "ok" as never,
+        });
+        expect(result).toBe("ok");
+      });
+
+      expect(LegacyProvider).toHaveBeenCalledTimes(1);
+      const passed = LegacyProvider.mock.calls[0]?.[0] as {
+        value: Record<string, unknown>;
+        children: unknown;
+      };
+      expect(passed.children).toBe("ok");
+      expect(passed.value).toMatchObject({
+        mode: expect.any(Function),
+        setMode: expect.any(Function),
+        theme: expect.any(Function),
+        setTheme: expect.any(Function),
+      });
+
+      dispose();
+      expect(media.listenerCount()).toBe(0);
+    } finally {
+      vi.doUnmock("solid-js");
+      vi.resetModules();
+    }
+  });
 });
