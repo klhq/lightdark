@@ -121,42 +121,30 @@ export function createCookieStorageAdapter(options: CookieStorageOptions = {}): 
     channelName = "klhapp-theme",
   } = options;
 
-  const listenersByKey = new Map<string, Set<() => void>>();
+  const listeners = new Set<readonly [key: string, callback: () => void]>();
   let channel: BroadcastChannel | null = null;
-  let totalListeners = 0;
 
   function emit(key: string) {
-    const listeners = listenersByKey.get(key);
-    if (!listeners) return;
-    for (const listener of listeners) {
-      listener();
+    for (const [listenerKey, callback] of listeners) {
+      if (listenerKey === key) callback();
     }
   }
 
   function getChannel(): BroadcastChannel | null {
-    if (channel) return channel;
-    if (typeof BroadcastChannel === "undefined") return null;
-    channel = new BroadcastChannel(channelName);
+    if (!channel && typeof BroadcastChannel !== "undefined") {
+      channel = new BroadcastChannel(channelName);
+    }
     return channel;
   }
 
   return {
-    get(key: string): string | null {
-      return getCookie(key);
-    },
+    get: getCookie,
 
     set(key: string, value: string): void {
       if (typeof document === "undefined") return;
 
-      const parts = [
-        `${encodeURIComponent(key)}=${encodeURIComponent(value)}`,
-        `path=${path}`,
-        `max-age=${maxAge}`,
-        `SameSite=${sameSite}`,
-      ];
-      if (secure) parts.push("Secure");
-
-      document.cookie = parts.join(";");
+      const pair = `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+      document.cookie = `${pair};path=${path};max-age=${maxAge};SameSite=${sameSite}${secure ? ";Secure" : ""}`;
 
       emit(key);
       getChannel()?.postMessage({ key, value });
@@ -165,32 +153,30 @@ export function createCookieStorageAdapter(options: CookieStorageOptions = {}): 
     subscribe(key: string, callback: () => void): () => void {
       if (typeof window === "undefined") return () => {};
 
-      let listeners = listenersByKey.get(key);
-      if (!listeners) {
-        listeners = new Set();
-        listenersByKey.set(key, listeners);
-      }
-      listeners.add(callback);
-      totalListeners += 1;
+      const listener = [key, callback] as const;
+      listeners.add(listener);
 
       const bc = getChannel();
-      const handler = (e: MessageEvent) => {
-        if (!e.data || e.data.key === key) {
+      const handler = ({ data }: MessageEvent) => {
+        if (data && data.key !== key) return;
+        // Browsers can deliver the message before this tab's process sees the new cookie,
+        // so read again, for about a second, until it shows up.
+        const read = (delay: number) => {
+          if (!listeners.has(listener)) return;
           callback();
-        }
+          if (data && delay < 1000 && getCookie(key) !== data.value) {
+            setTimeout(read, delay, delay * 2);
+          }
+        };
+        read(20);
       };
       bc?.addEventListener("message", handler);
 
       return () => {
-        if (listeners?.delete(callback)) {
-          totalListeners -= 1;
-        }
-        if (listeners?.size === 0) {
-          listenersByKey.delete(key);
-        }
+        listeners.delete(listener);
         bc?.removeEventListener("message", handler);
-        if (totalListeners === 0 && channel) {
-          channel.close();
+        if (!listeners.size) {
+          channel?.close();
           channel = null;
         }
       };
