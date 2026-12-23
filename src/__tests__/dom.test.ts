@@ -129,4 +129,16 @@ describe("dom helpers", () => {
 
     expect(document.head.querySelector("style[nonce='test-nonce']")).toBeNull();
   });
+
+  it("removes data attribute when mapped value is empty string", () => {
+    document.documentElement.setAttribute("data-theme", "rose");
+
+    applyTheme("default", {
+      themeAttribute: "data-theme",
+      themeValue: { default: "", rose: "rose" },
+      themes: ["default", "rose"],
+    });
+
+    expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+  });
 });

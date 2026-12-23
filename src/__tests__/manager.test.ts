@@ -119,4 +119,41 @@ describe("createThemeManager (vanilla core)", () => {
 
     tm.destroy();
   });
+
+  it("ignores OS preference when enableSystem is false", () => {
+    media.setDark(true);
+    const tm = createThemeManager({
+      defaultMode: "light",
+      enableSystem: false,
+    });
+
+    tm.setMode("system");
+    expect(tm.getSnapshot().resolvedMode).toBe("light");
+    expect(tm.getSnapshot().systemMode).toBeUndefined();
+    expect(media.listenerCount()).toBe(0);
+
+    tm.destroy();
+  });
+
+  it("defers attachment and detaches cleanly when autoApply is false", () => {
+    const tm = createThemeManager({
+      autoApply: false,
+      themes: ["default", "rose"] as const,
+    });
+
+    expect(document.documentElement.className).toBe("");
+    expect(media.listenerCount()).toBe(0);
+
+    const listener = vi.fn();
+    const unsub = tm.subscribe(listener);
+    expect(media.listenerCount()).toBe(1);
+
+    tm.setTheme((prev) => (prev === "default" ? "rose" : "default"));
+    expect(tm.getSnapshot().theme).toBe("rose");
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    unsub();
+    expect(media.listenerCount()).toBe(0);
+    tm.destroy();
+  });
 });

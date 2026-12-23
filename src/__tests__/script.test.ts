@@ -89,4 +89,26 @@ describe("getThemeScript", () => {
     expect(script).not.toContain("</script>");
     expect(script).toContain("\\u003c/script>");
   });
+
+  it("supports array attributes, themeValue mapping, and disabled system/color-scheme", () => {
+    store["color-mode"] = "system";
+    store.theme = "ocean";
+    media.setDark(true);
+
+    const script = getThemeScript({
+      defaultMode: "light",
+      enableSystem: false,
+      enableColorScheme: false,
+      modeAttribute: ["class", "data-mode"],
+      themeAttribute: ["class", "data-theme"],
+      themeValue: { ocean: "theme-ocean" },
+    });
+    eval(script);
+
+    expect(document.documentElement.classList.contains("light")).toBe(true);
+    expect(document.documentElement.getAttribute("data-mode")).toBe("light");
+    expect(document.documentElement.style.colorScheme).toBe("");
+    expect(document.documentElement.classList.contains("theme-ocean")).toBe(true);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("theme-ocean");
+  });
 });
