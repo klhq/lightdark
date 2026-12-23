@@ -9,13 +9,11 @@ import type { ThemeStorage } from "./types.js";
  * - Cross-tab writes via the `storage` event
  */
 export function createLocalStorageAdapter(): ThemeStorage {
-  const listenersByKey = new Map<string, Set<() => void>>();
+  const listeners = new Set<readonly [key: string, callback: () => void]>();
 
   function emit(key: string) {
-    const listeners = listenersByKey.get(key);
-    if (!listeners) return;
-    for (const listener of listeners) {
-      listener();
+    for (const [listenerKey, callback] of listeners) {
+      if (listenerKey === key) callback();
     }
   }
 
@@ -42,12 +40,8 @@ export function createLocalStorageAdapter(): ThemeStorage {
     subscribe(key: string, callback: () => void): () => void {
       if (typeof window === "undefined") return () => {};
 
-      let listeners = listenersByKey.get(key);
-      if (!listeners) {
-        listeners = new Set();
-        listenersByKey.set(key, listeners);
-      }
-      listeners.add(callback);
+      const listener = [key, callback] as const;
+      listeners.add(listener);
 
       const handler = (e: StorageEvent) => {
         if (e.key === key || e.key === null) {
@@ -57,10 +51,7 @@ export function createLocalStorageAdapter(): ThemeStorage {
       window.addEventListener("storage", handler);
 
       return () => {
-        listeners?.delete(callback);
-        if (listeners?.size === 0) {
-          listenersByKey.delete(key);
-        }
+        listeners.delete(listener);
         window.removeEventListener("storage", handler);
       };
     },

@@ -1,0 +1,7 @@
+# Keeps this package out of the root workspace, so its framework versions stay separate.
+packages:
+  - "."
+allowBuilds:
+  esbuild: true
+  sharp: false
+minimumReleaseAge: 0

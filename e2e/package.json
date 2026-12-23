@@ -1,0 +1,28 @@
+{
+  "name": "@klhapp/theme-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs && astro build --root astro",
+    "test": "pnpm build && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@solidjs/web-2": "npm:@solidjs/web@^2.0.6",
+    "astro": "^7.5.3",
+    "esbuild": "^0.28.2",
+    "preact-10": "npm:preact@^10.29.8",
+    "preact-11": "npm:preact@^11.3.0",
+    "react-18": "npm:react@^18.3.1",
+    "react-19": "npm:react@^19.3.1",
+    "react-dom-18": "npm:react-dom@^18.3.1",
+    "react-dom-19": "npm:react-dom@^19.3.1",
+    "solid-js-1": "npm:solid-js@^1.9.21",
+    "solid-js-2": "npm:solid-js@^2.0.6",
+    "svelte-4": "npm:svelte@^4.2.0",
+    "svelte-5": "npm:svelte@^5.63.0",
+    "vue-3.3": "npm:vue@~3.3.0",
+    "vue-3.5": "npm:vue@^3.5.48"
+  },
+  "packageManager": "pnpm@12.16.1"
+}
