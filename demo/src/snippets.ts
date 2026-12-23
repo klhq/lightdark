@@ -11,7 +11,7 @@ export const FRAMEWORK_SNIPPETS: readonly FrameworkSnippet[] = [
     label: "React",
     subpath: "@klhapp/theme/react",
     code: `import { ThemeProvider, useTheme } from "@klhapp/theme/react";
-import { ThemeScript } from "@klhapp/theme/react/script"; // RSC-safe
+// Server-rendering? Put <ThemeScript> from "@klhapp/theme/react/script" in <head>.
 
 const THEMES = ["default", "rose", "ocean"]; // outside the component: keep it stable
 
@@ -74,7 +74,7 @@ function Controls() {
     id: "preact",
     label: "Preact",
     subpath: "@klhapp/theme/preact",
-    code: `import { ThemeProvider, ThemeScript, useTheme } from "@klhapp/theme/preact";
+    code: `import { ThemeProvider, useTheme } from "@klhapp/theme/preact";
 
 function Controls() {
   const { mode, setMode, theme, setTheme } = useTheme();

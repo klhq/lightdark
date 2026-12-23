@@ -41,7 +41,7 @@ export default defineConfig({
 });
 ```
 
-React and Preact have a [`ThemeScript` component](./api.md#react), and Astro has [its own variant](./frameworks.md#astro).
+Astro has [its own variant](./frameworks.md#astro). React and Preact have a [`ThemeScript` component](./api.md#react) for apps that render `<head>` on the server. Don't use it in a client-only app: by the time your bundle renders it, the first paint is over, and React 19 logs an error and never runs it. Use the Vite plugin above instead.
 
 ### Keep the options the same
 
@@ -154,12 +154,12 @@ The script fixes the attributes on `<html>`. It does not fix text or attributes 
 
 | Adapter | First render in the browser uses | Result |
 | --- | --- | --- |
-| React | The defaults, the same as the server | No mismatch. Updates to the real values right after hydration. |
-| Preact, Vue, Svelte, Solid | The visitor's real values | Can differ from the server's HTML |
+| React, Preact | The defaults, the same as the server | No mismatch. Updates to the real values right after hydration. |
+| Vue, Svelte, Solid | The visitor's real values | Can differ from the server's HTML |
 
-Outside React, render anything that depends on these values after mount, or use CSS to show the right version. Frameworks may not repair a mismatch: Preact, for example, corrects text but leaves attributes as the server wrote them.
+In Vue, Svelte, and Solid, render anything that depends on these values after mount, or use CSS to show the right version. Frameworks may not repair a mismatch: Vue, for example, corrects text but leaves attributes as the server wrote them.
 
-With cookies, `mode` and `theme` match from the start in React. `resolvedMode` can still change after hydration for visitors in system mode, because the server assumes light for them. Prefer `mode` for controls that the server renders.
+With cookies, `mode` and `theme` match from the start in React and Preact. `resolvedMode` can still change after hydration for visitors in system mode, because the server assumes light for them. Prefer `mode` for controls that the server renders.
 
 ## Content Security Policy
 
