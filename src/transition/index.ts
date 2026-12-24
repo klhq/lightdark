@@ -5,7 +5,7 @@ export interface ThemeTransitionOptions {
   type?: ThemeTransitionType;
   /** Origin point for `type: "circle"` (e.g. a MouseEvent / PointerEvent or `{ x, y }`). Defaults to viewport center. */
   origin?: { x: number; y: number } | { clientX: number; clientY: number };
-  /** Animation duration in milliseconds (used by `type: "circle"`). @default 400 */
+  /** Animation duration in milliseconds. @default 400 for `"circle"`, the browser's own for `"fade"` */
   duration?: number;
   /** CSS easing string (used by `type: "circle"`). @default 'ease-in-out' */
   easing?: string;
@@ -30,7 +30,7 @@ export async function withThemeTransition(
   const {
     type = "fade",
     origin,
-    duration = 400,
+    duration,
     easing = "ease-in-out",
     respectReducedMotion = true,
   } = options;
@@ -88,11 +88,22 @@ export async function withThemeTransition(
           clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`],
         },
         {
-          duration,
+          duration: duration ?? 400,
           easing,
           pseudoElement: "::view-transition-new(root)",
         },
       );
+    } catch {
+      // Ignore aborted transitions
+    }
+  } else if (duration !== undefined) {
+    try {
+      await transition.ready;
+      // The cross-fade is the browser's own animation, so retime it in place.
+      for (const { effect } of document.getAnimations?.() ?? []) {
+        const pseudo = (effect as KeyframeEffect | null)?.pseudoElement;
+        if (pseudo?.startsWith("::view-transition")) effect?.updateTiming({ duration });
+      }
     } catch {
       // Ignore aborted transitions
     }

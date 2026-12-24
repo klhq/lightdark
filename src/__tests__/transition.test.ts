@@ -21,6 +21,7 @@ describe("@klhapp/theme/transition", () => {
   afterEach(() => {
     delete (document as Document & { startViewTransition?: unknown }).startViewTransition;
     delete (document.documentElement as HTMLElement & { animate?: unknown }).animate;
+    delete (document as Document & { getAnimations?: unknown }).getAnimations;
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -98,6 +99,28 @@ describe("@klhapp/theme/transition", () => {
     });
     const [secondKeyframes] = animate.mock.calls[1] as [{ clipPath: string[] }];
     expect(secondKeyframes.clipPath[0]).toBe("circle(0px at 10px 20px)");
+  });
+
+  it("applies an explicit duration to the fade, and leaves the browser default otherwise", async () => {
+    const updateTiming = vi.fn();
+    const otherUpdateTiming = vi.fn();
+    (document as Document & { getAnimations?: unknown }).getAnimations = () => [
+      { effect: { pseudoElement: "::view-transition-old(root)", updateTiming } },
+      { effect: { pseudoElement: null, updateTiming: otherUpdateTiming } },
+    ];
+    (document as Document & { startViewTransition?: unknown }).startViewTransition = (
+      cb: () => void,
+    ) => {
+      cb();
+      return { ready: Promise.resolve(), finished: Promise.resolve() };
+    };
+
+    await withThemeTransition(vi.fn());
+    expect(updateTiming).not.toHaveBeenCalled();
+
+    await withThemeTransition(vi.fn(), { duration: 500 });
+    expect(updateTiming).toHaveBeenCalledWith({ duration: 500 });
+    expect(otherUpdateTiming).not.toHaveBeenCalled();
   });
 
   it("resolves cleanly without animating when transition ready/finished abort", async () => {
