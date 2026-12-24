@@ -88,12 +88,15 @@ let transitionStyle: TransitionStyle = "circle";
 let activeTab = FRAMEWORK_SNIPPETS[0].id;
 const supportsViewTransition = "startViewTransition" in document;
 
+let transitionRun = 0;
+
 function runUpdate(update: () => void, event: MouseEvent): void {
   if (transitionStyle === "off") {
     update();
     return;
   }
   const root = document.documentElement;
+  const run = ++transitionRun;
   if (transitionStyle === "circle") {
     root.dataset.vt = "circle";
   } else {
@@ -102,9 +105,10 @@ function runUpdate(update: () => void, event: MouseEvent): void {
   void withThemeTransition(update, {
     type: transitionStyle,
     origin: event,
-    duration: 420,
+    duration: transitionStyle === "circle" ? 600 : 400,
   }).finally(() => {
-    delete root.dataset.vt;
+    // A skipped transition settles while its successor is still running.
+    if (run === transitionRun) delete root.dataset.vt;
   });
 }
 
@@ -133,20 +137,97 @@ logoImg.alt = "@klhapp/theme logo";
 logoImg.width = 40;
 logoImg.height = 40;
 
-const installIconSlot = el("span", undefined, [icons.copy("icon-xs icon-muted")]);
-const installBtn = el("button", "install-pill", [
-  inlineCode("pnpm add @klhapp/theme"),
-  installIconSlot,
+// Announces results that are otherwise only shown by an icon or label swap.
+const status = el("p", "sr-only");
+status.setAttribute("role", "status");
+
+function announce(message: string): void {
+  status.textContent = "";
+  window.requestAnimationFrame(() => {
+    status.textContent = message;
+  });
+}
+
+const INSTALL_COMMANDS = {
+  npm: "npm install @klhapp/theme",
+  pnpm: "pnpm add @klhapp/theme",
+  yarn: "yarn add @klhapp/theme",
+  bun: "bun add @klhapp/theme",
+} as const;
+type PackageManager = keyof typeof INSTALL_COMMANDS;
+const PM_STORAGE_KEY = "demo-package-manager";
+
+function isPackageManager(value: string | null): value is PackageManager {
+  return value !== null && Object.hasOwn(INSTALL_COMMANDS, value);
+}
+
+function readPackageManager(): PackageManager {
+  try {
+    const saved = localStorage.getItem(PM_STORAGE_KEY);
+    return isPackageManager(saved) ? saved : "npm";
+  } catch {
+    return "npm";
+  }
+}
+
+let packageManager = readPackageManager();
+const installCode = inlineCode("");
+const pmButtons = new Map<PackageManager, HTMLButtonElement>();
+const pmRow = el("div", "chip-row");
+pmRow.setAttribute("role", "group");
+pmRow.setAttribute("aria-label", "Package manager");
+
+function renderInstallCommand(): void {
+  installCode.textContent = INSTALL_COMMANDS[packageManager];
+  for (const [id, btn] of pmButtons) {
+    const active = id === packageManager;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  }
+}
+
+for (const id of Object.keys(INSTALL_COMMANDS) as PackageManager[]) {
+  const btn = el("button", "chip", [id]);
+  btn.type = "button";
+  btn.addEventListener("click", () => {
+    packageManager = id;
+    try {
+      localStorage.setItem(PM_STORAGE_KEY, id);
+    } catch {
+      // Storage unavailable
+    }
+    renderInstallCommand();
+  });
+  pmButtons.set(id, btn);
+  pmRow.appendChild(btn);
+}
+
+const installCopyBtn = el("button", "ghost-btn", [
+  icons.copy("icon-xs"),
+  el("span", undefined, ["Copy"]),
 ]);
-installBtn.type = "button";
-installBtn.title = "Copy install command";
-installBtn.addEventListener("click", () => {
+installCopyBtn.type = "button";
+installCopyBtn.setAttribute("aria-label", "Copy install command");
+installCopyBtn.addEventListener("click", () => {
   void copyWithFeedback(
-    "pnpm add @klhapp/theme",
-    () => installIconSlot.replaceChildren(icons.check("icon-xs icon-accent")),
-    () => installIconSlot.replaceChildren(icons.copy("icon-xs icon-muted")),
+    INSTALL_COMMANDS[packageManager],
+    () => {
+      installCopyBtn.replaceChildren(
+        icons.check("icon-xs icon-accent"),
+        el("span", undefined, ["Copied"]),
+      );
+      announce("Install command copied");
+    },
+    () =>
+      installCopyBtn.replaceChildren(icons.copy("icon-xs"), el("span", undefined, ["Copy"])),
   );
 });
+
+const installBox = el("div", "install-box", [
+  pmRow,
+  el("div", "install-line", [installCode, installCopyBtn]),
+]);
+renderInstallCommand();
 
 const githubLink = el("a", "icon-link", [icons.github("icon-md")]);
 githubLink.href = "https://github.com/klhq/theme";
@@ -173,8 +254,10 @@ const hero = el("header", "hero", [
         ]),
       ]),
     ]),
-    el("div", "hero-actions", [installBtn, el("nav", "icon-nav", [githubLink, npmLink])]),
+    el("nav", "icon-nav", [githubLink, npmLink]),
   ]),
+  installBox,
+  status,
 ]);
 
 // 2. Interactive Playground
@@ -311,13 +394,17 @@ const playgroundCard = el("section", "card card-wide", [
 // 3. Live DOM & Meta Inspector
 const statePill = el("span", "state-pill");
 const domCodeEl = el("code");
+const domPreview = el("pre", "dom-preview", [domCodeEl]);
+domPreview.tabIndex = 0;
+domPreview.setAttribute("role", "region");
+domPreview.setAttribute("aria-label", "Current html attributes");
 const sysChipCode = inlineCode("n/a");
 const resolvedChipCode = inlineCode("light");
 const themeChipCode = inlineCode("default");
 
 const inspectorCard = el("section", "card", [
   el("div", "card-header", [el("h2", undefined, ["Live DOM & Meta"]), statePill]),
-  el("pre", "dom-preview", [domCodeEl]),
+  domPreview,
   el("div", "meta-chips", [
     el("span", "meta-chip", [el("span", "meta-key", ["system"]), sysChipCode]),
     el("span", "meta-chip", [el("span", "meta-key", ["resolved"]), resolvedChipCode]),
@@ -351,6 +438,7 @@ rangeInput.value = "65";
 const progressEl = el("progress");
 progressEl.max = 100;
 progressEl.value = 65;
+progressEl.setAttribute("aria-label", "Progress");
 
 rangeInput.addEventListener("input", () => {
   const val = Number(rangeInput.value);
@@ -400,6 +488,8 @@ for (const item of FRAMEWORK_SNIPPETS) {
   const tab = el("button", "tab", [item.label]);
   tab.type = "button";
   tab.setAttribute("role", "tab");
+  tab.id = `tab-${item.id}`;
+  tab.setAttribute("aria-controls", "snippet-panel");
   tab.addEventListener("click", () => {
     activeTab = item.id;
     renderActiveSnippet();
@@ -407,6 +497,22 @@ for (const item of FRAMEWORK_SNIPPETS) {
   tabButtons.set(item.id, tab);
   tabsBar.appendChild(tab);
 }
+
+tabsBar.addEventListener("keydown", (event) => {
+  const ids = FRAMEWORK_SNIPPETS.map((item) => item.id);
+  const current = ids.indexOf(activeTab);
+  const next: Record<string, number> = {
+    ArrowLeft: (current - 1 + ids.length) % ids.length,
+    ArrowRight: (current + 1) % ids.length,
+    Home: 0,
+    End: ids.length - 1,
+  };
+  if (!(event.key in next)) return;
+  event.preventDefault();
+  activeTab = ids[next[event.key]];
+  renderActiveSnippet();
+  tabButtons.get(activeTab)?.focus();
+});
 
 function getActiveSnippet() {
   return FRAMEWORK_SNIPPETS.find((item) => item.id === activeTab) ?? FRAMEWORK_SNIPPETS[0];
@@ -418,20 +524,35 @@ function renderActiveSnippet(): void {
     const active = id === snippet.id;
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-selected", String(active));
+    btn.tabIndex = active ? 0 : -1;
   }
+  snippetPanel.setAttribute("aria-labelledby", `tab-${snippet.id}`);
   snippetSubpathCode.textContent = snippet.subpath;
   snippetCodeEl.replaceChildren(highlightToFragment(snippet.code));
 }
+
+const codeBlock = el("pre", "code-block", [snippetCodeEl]);
+codeBlock.tabIndex = 0;
+codeBlock.setAttribute("role", "region");
+codeBlock.setAttribute("aria-label", "Example code");
+const snippetPanel = el("div", "snippet-box", [
+  el("div", "snippet-subpath", [snippetSubpathCode]),
+  codeBlock,
+]);
+snippetPanel.id = "snippet-panel";
+snippetPanel.setAttribute("role", "tabpanel");
 
 copySnippetBtn.addEventListener("click", () => {
   const snippet = getActiveSnippet();
   void copyWithFeedback(
     snippet.code,
-    () =>
+    () => {
       copySnippetBtn.replaceChildren(
         icons.check("icon-xs icon-accent"),
         el("span", undefined, ["Copied"]),
-      ),
+      );
+      announce("Snippet copied");
+    },
     () =>
       copySnippetBtn.replaceChildren(
         icons.copy("icon-xs"),
@@ -451,10 +572,7 @@ const snippetsCard = el("section", "card card-wide", [
     copySnippetBtn,
   ]),
   tabsBar,
-  el("div", "snippet-box", [
-    el("div", "snippet-subpath", [snippetSubpathCode]),
-    el("pre", "code-block", [snippetCodeEl]),
-  ]),
+  snippetPanel,
 ]);
 
 // 6. Footer
