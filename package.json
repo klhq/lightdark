@@ -1,6 +1,6 @@
 {
   "name": "@klhapp/theme",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "description": "Framework-agnostic color-scheme (mode) and palette (theme) manager for Vanilla, React, Vue, Svelte, Solid, Preact, and Astro",
   "type": "module",
   "main": "./dist/index.cjs",
