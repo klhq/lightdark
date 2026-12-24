@@ -264,7 +264,7 @@ From `@klhapp/theme/transition`. See the [guide](./styling.md#animated-switches)
 | --- | --- | --- | --- |
 | `type` | `"fade" \| "circle"` | `"fade"` | `"circle"` also needs [some CSS](./styling.md#animated-switches). |
 | `origin` | `MouseEvent` or `{ x, y }` | Center of the viewport | Where the circle starts. |
-| `duration` | `number` | `400` | Milliseconds. Circle only. |
+| `duration` | `number` | `400` for circle, the browser's own for fade | Milliseconds. |
 | `easing` | `string` | `"ease-in-out"` | CSS easing. Circle only. |
 | `respectReducedMotion` | `boolean` | `true` | Skip the animation if the visitor prefers reduced motion. |
 
