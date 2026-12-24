@@ -8,6 +8,7 @@
   --text-muted: light-dark(#475569, #94a3b8);
   --accent: light-dark(#4f46e5, #818cf8);
   --accent-soft: light-dark(#eef2ff, #1e1b4b);
+  --accent-text: light-dark(#4f46e5, #818cf8);
   --accent-contrast: light-dark(#ffffff, #0b0f19);
   --shadow-sm: light-dark(0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(0, 0, 0, 0.35));
 
@@ -29,6 +30,7 @@
   --border: light-dark(#fecdd3, #4c2335);
   --accent: light-dark(#e11d48, #fb7185);
   --accent-soft: light-dark(#ffe4e6, #4c0519);
+  --accent-text: light-dark(#be123c, #fb7185);
   --accent-contrast: light-dark(#ffffff, #1c0d14);
 }
 
@@ -39,6 +41,7 @@
   --border: light-dark(#bae6fd, #1e3e63);
   --accent: light-dark(#0284c7, #38bdf8);
   --accent-soft: light-dark(#e0f2fe, #082f49);
+  --accent-text: light-dark(#0369a1, #38bdf8);
   --accent-contrast: light-dark(#ffffff, #081421);
 }
 
@@ -49,6 +52,7 @@
   --border: light-dark(#a7f3d0, #1c4d3f);
   --accent: light-dark(#059669, #34d399);
   --accent-soft: light-dark(#d1fae5, #022c22);
+  --accent-text: light-dark(#047857, #34d399);
   --accent-contrast: light-dark(#ffffff, #071813);
 }
 
@@ -169,31 +173,40 @@ h2 {
   letter-spacing: -0.01em;
 }
 
-.hero-actions {
+.install-box {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin-top: 1rem;
 }
 
-.install-pill {
-  display: inline-flex;
+.install-line {
+  display: flex;
   align-items: center;
-  gap: 0.55rem;
-  height: 36px;
-  padding: 0 0.75rem;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: min(100%, 420px);
+  padding: 0.35rem 0.35rem 0.35rem 0.75rem;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-  font-size: 0.82rem;
   box-shadow: var(--shadow-sm);
-  transition: border-color 140ms ease;
 }
 
-.install-pill:hover {
-  border-color: var(--accent);
+.install-line code {
+  background: transparent;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .icon-nav {
@@ -485,7 +498,7 @@ h2 {
 .chip.active {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .ghost-btn {
@@ -506,7 +519,7 @@ h2 {
 }
 
 .ghost-btn:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent);
 }
 
@@ -542,41 +555,41 @@ pre code {
 }
 
 .tok-comment {
-  color: light-dark(#64748b, #6b7280);
+  color: light-dark(#526077, #94a3b8);
   font-style: italic;
 }
 
 .tok-keyword {
-  color: light-dark(#7c3aed, #c084fc);
+  color: light-dark(#6d28d9, #c084fc);
   font-weight: 500;
 }
 
 .tok-string {
-  color: light-dark(#059669, #34d399);
+  color: light-dark(#047857, #34d399);
 }
 
 .tok-fn {
-  color: light-dark(#2563eb, #60a5fa);
+  color: light-dark(#1d4ed8, #60a5fa);
 }
 
 .tok-type {
-  color: light-dark(#d97706, #fbbf24);
+  color: light-dark(#92400e, #fbbf24);
 }
 
 .tok-tag {
-  color: light-dark(#dc2626, #f87171);
+  color: light-dark(#b91c1c, #f87171);
 }
 
 .tok-attr {
-  color: light-dark(#0284c7, #38bdf8);
+  color: light-dark(#075985, #38bdf8);
 }
 
 .tok-number {
-  color: light-dark(#db2777, #f472b6);
+  color: light-dark(#be185d, #f472b6);
 }
 
 .tok-fence {
-  color: light-dark(#94a3b8, #64748b);
+  color: light-dark(#526077, #94a3b8);
   font-weight: 600;
 }
 
@@ -683,7 +696,7 @@ pre code {
 .tab.active {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .snippet-box {
@@ -722,7 +735,6 @@ pre code {
 
 /* Fingers need bigger targets than a mouse. */
 @media (max-width: 720px), (pointer: coarse) {
-  .install-pill,
   .icon-link,
   .seg-btn,
   .chip,
